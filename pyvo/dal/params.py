@@ -68,12 +68,21 @@ def unify_value(func):
 
 
 def get_converter(param):
-    if param.xtype in registry:
+    """Returns an appropriate converter instance based on the param's xtype.
+    
+    Parameters
+    ----------
+    param : object
+        The parameter object which may have an xtype attribute.
+        
+    Returns
+    -------
+    Converter
+        An instance of the appropriate converter class for the param's xtype,
+        or a basic Converter if no specific converter is registered.
+    """
+    if hasattr(param, 'xtype') and param.xtype in registry:
         return registry[param.xtype](param)
-
-    if param.datatype in NUMERIC_DATATYPES:
-        return Number(param)
-
     return Converter(param)
 
 
