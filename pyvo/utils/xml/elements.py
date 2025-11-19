@@ -97,6 +97,20 @@ class xmlelement(property):
 
     """
 
+    def __get__(self, obj, owner=None):
+        if obj is not None:
+            val = super().__get__(obj, owner)
+            if self.plain:
+                return val
+            elif not isinstance(val, (Element, list)):
+                element = ContentMixin(_name=self.name, _ns=self.ns)
+                element.content = val
+                return element
+            else:
+                return val
+        else:
+            return super().__get__(obj, owner)
+
     def __init__(
         self, fget=None, fset=None, fdel=None, fadd=None, fformat=None,
         doc=None, name=None, ns=None, plain=False, cls=None, multiple_exc=None
@@ -119,29 +133,9 @@ class xmlelement(property):
         self.fadd = fadd
         self.fformat = fformat
 
-    def __call__(self, fget):
-        return self.__class__(
-            fget, name=self.name or fget.__name__, ns=self.ns,
-            plain=self.plain, cls=self.cls, multiple_exc=self.multiple_exc
-        )
-
-    def __get__(self, obj, owner=None):
-        if obj is not None:
-            val = super().__get__(obj, owner)
-            if self.plain:
-                return val
-            elif not isinstance(val, (Element, list)):
-                element = ContentMixin(_name=self.name, _ns=self.ns)
-                element.content = val
-                return element
-            else:
-                return val
-        else:
-            return super().__get__(obj, owner)
-
-    def getter(self, fget):
-        return self.__class__(
-            fget, self.fset, self.fdel, self.fadd, self.fformat, self.__doc__,
+    def deleter(self, fdel):
+        return type(self)(
+            self.fget, self.fset, fdel, self.fadd, self.fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
 
     def setter(self, fset):
@@ -149,9 +143,20 @@ class xmlelement(property):
             self.fget, fset, self.fdel, self.fadd, self.fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
 
-    def deleter(self, fdel):
-        return type(self)(
-            self.fget, self.fset, fdel, self.fadd, self.fformat, self.__doc__,
+    def __call__(self, fget):
+        return self.__class__(
+            fget, name=self.name or fget.__name__, ns=self.ns,
+            plain=self.plain, cls=self.cls, multiple_exc=self.multiple_exc
+        )
+
+    def formatter(self, fformat):
+        return self.__class__(
+            self.fget, self.fset, self.fdel, self.fadd, fformat, self.__doc__,
+            self.name, self.ns, self.plain, self.cls, self.multiple_exc)
+
+    def getter(self, fget):
+        return self.__class__(
+            fget, self.fset, self.fdel, self.fadd, self.fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
 
     def adder(self, fadd):
@@ -167,11 +172,6 @@ class xmlelement(property):
 
         return self.__class__(
             self.fget, self.fset, self.fdel, fadd, self.fformat, self.__doc__,
-            self.name, self.ns, self.plain, self.cls, self.multiple_exc)
-
-    def formatter(self, fformat):
-        return self.__class__(
-            self.fget, self.fset, self.fdel, self.fadd, fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
 
 
