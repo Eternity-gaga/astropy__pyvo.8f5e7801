@@ -235,10 +235,10 @@ class Language(Element):
         return '<Language>{}</Language>'.format(self.name)
 
     def describe(self):
+        print("Language {}".format(self.name))
         """
         Prints out a human readable description
         """
-        print("Language {}".format(self.name))
 
         for languagefeaturelist in self.languagefeaturelists:
             print(indent(languagefeaturelist.type, INDENT))
@@ -356,9 +356,6 @@ class Language(Element):
     def parse(self, iterator, config):
         super().parse(iterator, config)
 
-        if not self.name:
-            vo_raise(E06, self._element_name, config=config, pos=self._pos)
-
         if not self.versions:
             vo_raise(E08, self._element_name, config=config, pos=self._pos)
 
@@ -438,17 +435,6 @@ class TAPCapRestriction(vr.Capability):
 
 @vr.Capability.register_xsi_type('tr:TableAccess')
 class TableAccess(TAPCapRestriction):
-    def __init__(self, config=None, pos=None, _name='capability', **kwargs):
-        super().__init__(config, pos, _name, **kwargs)
-
-        self._datamodels = HomogeneousList(DataModelType)
-        self._languages = HomogeneousList(Language)
-        self._outputformats = HomogeneousList(OutputFormat)
-        self._uploadmethods = HomogeneousList(UploadMethod)
-        self.retentionperiod = None
-        self.executionduration = None
-        self.outputlimit = None
-        self.uploadlimit = None
 
     def describe(self):
         """
@@ -572,12 +558,3 @@ class TableAccess(TAPCapRestriction):
     @uploadlimit.setter
     def uploadlimit(self, uploadlimit, cls=DataLimits):
         self._uploadlimit = uploadlimit
-
-    def parse(self, iterator, config):
-        super().parse(iterator, config)
-
-        if not self.languages:
-            warn_or_raise(W20, W20, config=config, pos=self._pos)
-
-        if not self.outputformats:
-            warn_or_raise(W21, W21, config=config, pos=self._pos)
