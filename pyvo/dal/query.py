@@ -687,9 +687,6 @@ class Record(Mapping):
         except KeyError:
             raise KeyError("No such column: {}".format(key))
 
-    def __iter__(self):
-        return iter(self._mapping)
-
     def __len__(self):
         return len(self._mapping)
 
@@ -714,24 +711,6 @@ class Record(Mapping):
         """
         return self.get(
             self._results.fieldname_with_ucd(ucd), default, decode)
-
-    def getbyutype(self, utype, default=None, decode=False):
-        """
-        return the column with the given utype.
-
-        Raises
-        ------
-        KeyError
-            if theres no column with the given utype.
-        """
-        return self.get(
-            self._results.fieldname_with_utype(utype), default, decode)
-
-    def getdataformat(self):
-        """
-        return the mimetype of the dataset described by this record.
-        """
-        return self.getbyucd('meta.code.mime', decode=True)
 
     def getdataurl(self):
         """
@@ -858,70 +837,6 @@ class Record(Mapping):
             inp.close()
 
     _dsname_no = 0  # used by make_dataset_filename
-
-    def make_dataset_filename(self, *, dir=".", base=None, ext=None):
-        """
-        create a viable pathname in a given directory for saving the dataset
-        available via getdataset().  The pathname that is returned is
-        guaranteed not to already exist (under single-threaded conditions).
-
-        This implementation will first try combining the base name with the
-        file extension (with a dot).  If this file already exists in the
-        directory, a name that appends an integer suffix ("-#") to the base
-        before joining with the extension will be tried.  The integer will
-        be incremented until a non-existent filename is created.
-
-        Parameters
-        ----------
-        dir : str
-           the directory to save the dataset under.  This must already exist.
-        base : str
-           a basename to use to as the base of the filename.  If None, the
-           result of ``suggest_dataset_basename()`` will be used.
-        ext : str
-           the filename extension to use.  If None, the result of
-           ``suggest_extension()`` will be used.
-        """
-        if not dir:
-            raise ValueError(
-                "make_dataset_filename(): no dir parameter provided")
-        if not os.path.exists(dir):
-            os.mkdir(dir)
-        if not os.path.isdir(dir):
-            raise ValueError("{}: not a directory".format(dir))
-
-        if not base:
-            base = self.suggest_dataset_basename()
-        if not ext:
-            ext = self.suggest_extension(default="dat")
-
-        base = base.replace("/", "_"
-            ).replace("\\", "_")
-
-        # be efficient when writing a bunch of files into the same directory
-        # in succession
-        n = self._dsname_no
-
-        def mkpath(i):
-            return os.path.join(dir, "{}-{}.{}".format(base, i, ext))
-
-        if n > 0:
-            # find the last file written of the form, base-n.ext
-            while n > 0 and not os.path.exists(mkpath(n)):
-                n -= 1
-        if n > 0:
-            n += 1
-        if n == 0:
-            # never wrote a file of form, base-n.ext; try base.ext
-            path = os.path.join(dir, "{}.{}".format(base, ext))
-            if not os.path.exists(path):
-                return path
-            n += 1
-        # find next available name
-        while os.path.exists(mkpath(n)):
-            n += 1
-        self._dsname_no = n
-        return mkpath(n)
 
     def suggest_dataset_basename(self):
         """
