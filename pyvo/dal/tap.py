@@ -201,9 +201,12 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         returns examples as a list of TAPQuery objects
         """
         if self._examples is None:
-            examples_url = '{}/examples'.format(self.baseurl)
-
-            self._examples = self._parse_examples(examples_url)
+            tap_cap = self.get_tap_capability()
+            examples_uri = tap_cap.examples_uri
+            if examples_uri:
+                self._examples = self._parse_examples(examples_uri)
+            else:
+                self._examples = []
         return self._examples
 
     @property
