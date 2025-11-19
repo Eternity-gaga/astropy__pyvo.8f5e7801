@@ -129,13 +129,6 @@ def parse_capabilities(source, *, pedantic=None, filename=None,
     else:
         config['filename'] = filename
 
-    with iterparser.get_xml_iterator(
-        source,
-        _debug_python_based_parser=_debug_python_based_parser
-    ) as iterator:
-        return CapabilitiesFile(
-            config=config, pos=(1, 1)).parse(iterator, config)
-
 
 def parse_availability(source, *, pedantic=None, filename=None,
                        _debug_python_based_parser=False):
@@ -169,11 +162,6 @@ def parse_availability(source, *, pedantic=None, filename=None,
     pyvo.io.vosi.exceptions : The exceptions this function may raise.
     """
     config = _pedantic_settings(pedantic)
-
-    if filename is None and isinstance(source, str):
-        config['filename'] = source
-    else:
-        config['filename'] = filename
 
     with iterparser.get_xml_iterator(
         source,
