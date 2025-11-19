@@ -594,7 +594,7 @@ class ObsCoreRecord(SodaRecordMixin, DatalinkRecordMixin, Record,
         to astronomical objects by position, using a name resolver to convert
         the target name into a coordinate (when possible).
         """
-        return self.get('target_name', decode=True)
+        return self.get('target_name', decode=True, default=None)
 
     @property
     def target_class(self):
