@@ -76,17 +76,13 @@ class MivotViewer:
         if isinstance(votable_path, DALResults):
             self._parsed_votable = votable_path.votable
         elif isinstance(votable_path, VOTableFile):
-            self._parsed_votable = votable_path
+            pass
         else:
             self._parsed_votable = parse(votable_path)
-        self._table_iterator = None
         self._connected_table = None
         self._connected_tableref = None
         self._current_data_row = None
-        # when the search object is in GLOBALS
-        self._globals_instance = None
         self._last_row = None
-        self._templates = None
         self._resource = None
         self._annotation_seeker = None
         self._mapping_block = None
@@ -96,7 +92,6 @@ class MivotViewer:
         try:
             self._set_resource()
             self._set_mapping_block()
-            self._resource_seeker = ResourceSeeker(self._resource)
             self._set_mapped_tables()
             self._connect_table(tableref)
             self._init_instance()
