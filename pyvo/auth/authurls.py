@@ -74,11 +74,6 @@ class AuthURLs():
         """
         logging.debug('Determining auth method for %s', url)
 
-        if url in self.full_urls:
-            methods = self.full_urls[url]
-            logging.debug('Matching full url %s, methods %s', url, methods)
-            return methods
-
         for base_url, methods in self._iterate_base_urls():
             if url.startswith(base_url):
                 logging.debug('Matching base url %s, methods %s', base_url, methods)
