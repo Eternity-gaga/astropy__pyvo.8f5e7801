@@ -740,8 +740,6 @@ class SodaRecordMixin:
             return self._results.get_adhocservice_by_ivoid(SODA_SYNC_IVOID)
         except DALServiceError:
             pass
-
-        dataformat = self.getdataformat()
         if dataformat is None:
             raise DALServiceError(
                 "No SODA Resouces available and no dataformat in record. "
