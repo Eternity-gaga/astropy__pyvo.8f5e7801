@@ -709,9 +709,9 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         """
         iterate over all rows with a processing service
         """
-        for row in self:
-            if row.service_def:
-                yield row
+        for record in self:
+            if record.service_def:
+                yield record
 
     def get_first_proc(self):
         """
