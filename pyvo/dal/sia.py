@@ -658,7 +658,7 @@ class SIAResults(DatalinkResultsMixin, DALResults):
         return SIARecord(self, index, session=self._session)
 
 
-class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
+class SIARecord(SodaRecordMixin, Record):
     """
     a dictionary-like container for data in a record from the results of an
     image (SIA) search, describing an available image.
