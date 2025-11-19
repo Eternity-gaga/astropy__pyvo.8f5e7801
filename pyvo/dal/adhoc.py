@@ -487,6 +487,26 @@ class DatalinkQuery(DALQuery):
             original_row=original_row,
             **query_params)
 
+    def execute(self, post=False):
+        """
+        submit the query and return the results as a DatalinkResults instance
+
+        Raises
+        ------
+        DALServiceError
+           for errors connecting to or communicating with the service
+        DALQueryError
+           for errors either in the input query syntax or
+           other user errors detected by the service
+        DALFormatError
+           for errors parsing the VOTable response
+        """
+        return DatalinkResults(
+            self.execute_votable(post=post),
+            url=self.queryurl,
+            original_row=self.original_row,
+            session=self._session)
+
     def __init__(
             self, baseurl, *, id=None, responseformat=None, session=None, **keywords):
         """
@@ -511,26 +531,6 @@ class DatalinkQuery(DALQuery):
             self["ID"] = id
         if responseformat is not None:
             self["RESPONSEFORMAT"] = responseformat
-
-    def execute(self, post=False):
-        """
-        submit the query and return the results as a DatalinkResults instance
-
-        Raises
-        ------
-        DALServiceError
-           for errors connecting to or communicating with the service
-        DALQueryError
-           for errors either in the input query syntax or
-           other user errors detected by the service
-        DALFormatError
-           for errors parsing the VOTable response
-        """
-        return DatalinkResults(
-            self.execute_votable(post=post),
-            url=self.queryurl,
-            original_row=self.original_row,
-            session=self._session)
 
 
 class DatalinkResults(DatalinkResultsMixin, DALResults):
