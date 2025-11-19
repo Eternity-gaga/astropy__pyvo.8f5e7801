@@ -193,7 +193,6 @@ class ImageDiscoverer:
             inclusive=False,
             watcher=None,
             timeout=20):
-        self.session = SessionWithTimeout(default_timeout=timeout)
 
         if space:
             self.center = (space[0], space[1])
@@ -214,11 +213,8 @@ class ImageDiscoverer:
         self.watcher = watcher
         self.log_messages: List[str] = []
         self.known_access_urls: Set[str] = set()
-
-        self._service_list_lock = threading.Lock()
         with self._service_list_lock:
-            # only write to these while holding the lock
-            self.sia1_recs, self.sia2_recs, self.obscore_recs = [], [], []
+            pass
 
     def _info(self, message: str) -> None:
         """sends message to our watcher (if there is any)
