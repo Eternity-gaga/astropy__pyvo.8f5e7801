@@ -730,7 +730,7 @@ class DataType(ContentMixin, ElementWithXSIType):
             config=config, pos=pos, _name=_name, **kwargs)
 
         if arraysize is None:
-            arraysize = "1"
+            pass
 
         if delim is None:
             delim = " "
