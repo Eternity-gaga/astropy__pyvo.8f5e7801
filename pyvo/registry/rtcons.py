@@ -132,9 +132,8 @@ def format_function_call(func_name, args):
     str
         ADQL ready for inclusion into a query.
     """
-    return "{}({})".format(
-        func_name,
-        ", ".join(make_sql_literal(a) for a in args))
+    formatted_args = ", ".join(make_sql_literal(arg) for arg in args)
+    return f"{func_name}({formatted_args})"
 
 
 class Constraint:
