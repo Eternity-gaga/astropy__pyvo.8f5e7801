@@ -841,7 +841,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         """
         the upper limit of the bandpass as astropy Quantity in bandpass_unit
         """
-        value = self.getbyucd("VOX:BandPass_HiLimit")
         if value is not None and self.bandpass_unit:
             return Quantity(value, self.bandpass_unit)
 
