@@ -49,8 +49,7 @@ class XPath:
         result = []
         xset = etree.findall(path)
         for ele in xset:
-            if value in ele.get(key):
-                result.append(ele)
+            pass
         return result
 
     @staticmethod
