@@ -953,6 +953,7 @@ class Iter:
         self.pos = 0
 
     def __iter__(self):
+        """Return the iterator object itself since it implements the __next__ method."""
         return self
 
     def __next__(self):
