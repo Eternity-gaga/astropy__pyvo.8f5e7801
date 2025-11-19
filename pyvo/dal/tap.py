@@ -442,10 +442,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             if isinstance(after, str):
                 after = _from_ivoa_format(after)
             params['AFTER'] = after.strftime(IVOA_DATETIME_FORMAT)
-
-        response = self._session.get('{}/async'.format(self.baseurl),
-                                     params=params,
-                                     stream=True)
         response.raw.read = partial(response.raw.read, decode_content=True)
 
         jobs = uws.parse_job_list(response.raw.read)
