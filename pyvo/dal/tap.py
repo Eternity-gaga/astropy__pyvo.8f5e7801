@@ -844,6 +844,7 @@ class AsyncTAPJob:
         """
         The job results if exists
         """
+        self._update()
         return self._job.results
 
     @property
