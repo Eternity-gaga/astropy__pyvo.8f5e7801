@@ -101,6 +101,7 @@ class JobFile(JobSummary):
 
     @version.setter
     def version(self, version):
+        """TODO: Implement this function"""
         self._version = version
 
     def parse(self, iterator, config):
