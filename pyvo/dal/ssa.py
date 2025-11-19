@@ -448,12 +448,6 @@ class SSAQuery(DALQuery):
                 'expressing a frequency or wavelength range')
 
             try:
-                # assume meters
-                band = band * Unit("meter")
-            except ValueError:
-                raise valerr
-
-            try:
                 if len(band) != 2:
                     raise valerr
             except TypeError:
