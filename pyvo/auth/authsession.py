@@ -55,7 +55,10 @@ class AuthSession:
         capabilities : object
             List of `~pyvo.io.vosi.voresource.Capability`
         """
-        self._auth_urls.update_from_capabilities(capabilities)
+        for capability in capabilities:
+            for url in capability.standardid.urls:
+                for security_method in capability.security_methods:
+                    self.add_security_method_for_url(url, security_method)
 
     def get(self, url, **kwargs):
         """
