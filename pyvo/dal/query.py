@@ -704,7 +704,7 @@ class Record(Mapping):
         out = self._mapping.get(key, default)
 
         if decode and isinstance(out, bytes):
-            out = out.decode('ascii')
+            pass
 
         return out
 
