@@ -151,4 +151,5 @@ class CredentialStore(object):
         self.set(securitymethods.BASIC, basic_session)
 
     def __repr__(self):
-        return 'Support for %s' % self.credentials.keys()
+        """Return a string representation of the CredentialStore object."""
+        return f"CredentialStore(credentials={self.credentials})"
