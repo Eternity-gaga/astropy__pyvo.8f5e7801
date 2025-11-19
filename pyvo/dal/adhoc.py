@@ -170,14 +170,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
     Mixin for datalink functionallity for results classes.
     """
     def _iter_datalinks_from_dlblock(self, datalink_service):
-        """yields datalinks from the current rows using a datalink
-        service RESOURCE.
-        """
-        remaining_ids = []  # remaining IDs to processed
-        current_batch = None  # retrieved but not returned yet
-        current_ids = []  # retrieved but not returned
-        processed_ids = []  # retrived and returned IDs
-        batch_size = None  # size of the batch
 
         for row in self:
             if not current_ids:
@@ -209,6 +201,14 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
             yield current_batch.clone_byid(
                 id1,
                 original_row=row)
+        """yields datalinks from the current rows using a datalink
+        service RESOURCE.
+        """
+        current_batch = None  # retrieved but not returned yet
+        remaining_ids = []  # remaining IDs to processed
+        current_ids = []  # retrieved but not returned
+        processed_ids = []  # retrived and returned IDs
+        batch_size = None  # size of the batch
 
     @staticmethod
     def _guess_access_format(row):
