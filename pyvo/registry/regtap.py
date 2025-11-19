@@ -338,15 +338,6 @@ class RegistryResults(dalq.DALResults):
         if isinstance(item, int):
             return self.getrecord(item)
 
-        elif isinstance(item, str):
-            if item.startswith("ivo://"):
-                return self.getrecord(self._get_ivo_index()[item])
-            else:
-                return self.getrecord(self._get_short_name_index()[item])
-
-        else:
-            raise IndexError(f"No resource matching {item}")
-
 
 class _BrowserService:
     """A pseudo-service class just opening a web browser for browser-based
