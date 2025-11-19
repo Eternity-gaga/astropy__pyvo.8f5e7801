@@ -713,14 +713,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             if row.service_def:
                 yield row
 
-    def get_first_proc(self):
-        """
-        returns the first datalink row with a processing service.
-        """
-        for proc in self.iter_procs():
-            return proc
-        raise IndexError("No processing service found in datalink result")
-
     @classmethod
     def from_result_url(cls, result_url, *, session=None, original_row=None):
         res = super().from_result_url(result_url, session=session)
