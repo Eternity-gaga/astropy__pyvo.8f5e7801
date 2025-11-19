@@ -358,7 +358,15 @@ class _BrowserService:
         self.capability_description = capability_description
 
     def __repr__(self):
-        return f"BrowserService(baseurl : '{self.baseurl}', description : '{self.capability_description}')"
+        """Return a string representation of the _BrowserService object.
+    
+        Returns
+        -------
+        str
+            A string containing the class name, base URL, and capability description (if available).
+        """
+        desc = f", description={self.capability_description!r}" if self.capability_description else ""
+        return f"_BrowserService(url={self.baseurl!r}{desc})"
 
     def search(self):
         import webbrowser
