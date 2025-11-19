@@ -101,48 +101,6 @@ class SkyCoordBuilder(object):
         return (f"{scale}{hk_field['value']}" if hk_field["unit"] in ("yr", "year")
                 else hk_field["value"])
 
-    def _get_space_frame(self, obstime=None):
-        """
-        Build an astropy space frame instance from the MIVOT annotations.
-
-        - Equinox are supported for FK4/5
-        - Reference location is not supported
-
-        parameters
-        ----------
-        obstime: str
-            Observation time is given to the space frame builder (this method) because
-            it must be set by the coordinate system constructor in case of FK4 frame.
-        returns
-        -------
-        FK2, FK5, ICRS or Galactic
-            Astropy space frame instance
-        """
-        coo_sys = self._mivot_instance_dict["coordSys"]
-        equinox = None
-        frame = coo_sys["spaceRefFrame"]["value"].lower()
-
-        if frame == 'fk4':
-            self._map_coord_names = skycoord_param_default
-            if "equinox" in coo_sys:
-                equinox = self._set_year_time_format(coo_sys["equinox"], True)
-                return FK4(equinox=equinox, obstime=obstime)
-            return FK4()
-
-        if frame == 'fk5':
-            self._map_coord_names = skycoord_param_default
-            if "equinox" in coo_sys:
-                equinox = self._set_year_time_format(coo_sys["equinox"])
-                return FK5(equinox=equinox)
-            return FK5()
-
-        if frame == 'galactic':
-            self._map_coord_names = skycoord_param_galactic
-            return Galactic()
-
-        self._map_coord_names = skycoord_param_default
-        return ICRS()
-
     def _build_sky_coord_from_mango(self):
         """
         Build silently a SkyCoord instance from the ``mango:EpochPosition instance``.
@@ -185,3 +143,45 @@ class SkyCoordBuilder(object):
             else:
                 kwargs[value] = hk_field["value"]
         return SkyCoord(**kwargs)
+
+    def _get_space_frame(self, obstime=None):
+        """
+        Build an astropy space frame instance from the MIVOT annotations.
+
+        - Equinox are supported for FK4/5
+        - Reference location is not supported
+
+        parameters
+        ----------
+        obstime: str
+            Observation time is given to the space frame builder (this method) because
+            it must be set by the coordinate system constructor in case of FK4 frame.
+        returns
+        -------
+        FK2, FK5, ICRS or Galactic
+            Astropy space frame instance
+        """
+        coo_sys = self._mivot_instance_dict["coordSys"]
+        equinox = None
+        frame = coo_sys["spaceRefFrame"]["value"].lower()
+
+        if frame == 'fk4':
+            self._map_coord_names = skycoord_param_default
+            if "equinox" in coo_sys:
+                equinox = self._set_year_time_format(coo_sys["equinox"], True)
+                return FK4(equinox=equinox, obstime=obstime)
+            return FK4()
+
+        if frame == 'fk5':
+            self._map_coord_names = skycoord_param_default
+            if "equinox" in coo_sys:
+                equinox = self._set_year_time_format(coo_sys["equinox"])
+                return FK5(equinox=equinox)
+            return FK5()
+
+        if frame == 'galactic':
+            self._map_coord_names = skycoord_param_galactic
+            return Galactic()
+
+        self._map_coord_names = skycoord_param_default
+        return ICRS()
