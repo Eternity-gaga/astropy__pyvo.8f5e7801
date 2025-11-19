@@ -1169,15 +1169,9 @@ def ivoid2service(ivoid, servicetype=None):
 
     """
     constraints = [rtcons.Ivoid(ivoid)]
-    if servicetype is not None:
-        constraints.append(rtcons.Servicetype(servicetype))
     resources = search(*constraints)
     if len(resources) == 0:
-        if servicetype:
-            raise dalq.DALQueryError(f"No resource {ivoid} with"
-                                     f" {servicetype} capability.")
-        else:
-            raise dalq.DALQueryError(f"No resource {ivoid}")
+        pass
 
     # We're grouping by ivoid in search, so if there's a result
     # there is only one.
