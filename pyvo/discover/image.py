@@ -472,22 +472,23 @@ class ImageDiscoverer:
         """runs our query against a SIA2 capability of rec.
         """
         self._info("Querying SIA2 {}...".format(rec.title))
-
         svc = rec.res_rec.get_service("sia2", session=self.session, lax=True)
-        constraints = {}
+    
+        # Build SIA2 query parameters
+        params = {}
         if self.center is not None:
-            constraints["pos"] = self.center+(self.radius,)
+            params['pos'] = self.center
+            params['size'] = self.radius
+            params['intersect'] = 'overlaps'
         if self.spectrum is not None:
-            constraints["band"] = self.spectrum
+            params['bandpass'] = self.spectrum * u.m
         if self.time_min is not None or self.time_max is not None:
-            constraints["time"] = (
-                time.Time(self.time_min, format="mjd"),
-                time.Time(self.time_max, format="mjd"))
-
+            params['time'] = (self.time_min, self.time_max)
+    
         n_found = self._add_records(
             ImageFound.from_obscore_recs(
                 rec.ivoid,
-                svc.search(**constraints)))
+                svc.search(**params)))
         self._log(f"SIA2 {rec.title}: {n_found} records")
 
     def _query_sia2(self):
