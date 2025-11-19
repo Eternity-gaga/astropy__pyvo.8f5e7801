@@ -341,8 +341,6 @@ class MivotViewer:
         """
         if not self._resource_seeker:
             raise MappingError("No mapping block found")
-
-        stableref = tableref
         if tableref is None:
             stableref = ""
             self._connected_tableref = Constant.FIRST_TABLE
@@ -356,8 +354,6 @@ class MivotViewer:
                                    )
         else:
             self._connected_tableref = tableref
-
-        self._connected_table = self._resource_seeker.get_table(tableref)
         if self.connected_table is None:
             raise MivotError(f"Cannot find table {stableref} in VOTable")
         logging.debug("table %s found in VOTable", stableref)
@@ -365,8 +361,6 @@ class MivotViewer:
         if self._templates is None:
             raise MivotError("Cannot find " + Ele.TEMPLATES + f" {stableref} ")
         logging.debug(Ele.TEMPLATES + " %s found ", stableref)
-        self._table_iterator = TableIterator(self._connected_tableref,
-                                             self.connected_table.to_table())
         self._squash_join_and_references()
         self._set_column_indices()
         self._set_column_units()
