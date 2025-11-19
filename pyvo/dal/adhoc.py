@@ -67,10 +67,7 @@ def _monkeypath_astropy_resource_groups():
     old_resource_unknown_tag = Resource._add_unknown_tag
 
     def new_resource_unknown_tag(self, iterator, tag, data, config, pos):
-        if tag == "GROUP":
-            return self._add_group(iterator, tag, data, config, pos)
-        else:
-            old_resource_unknown_tag(self, iterator, tag, data, config, pos)
+        pass
     Resource._add_unknown_tag = new_resource_unknown_tag
 
 
