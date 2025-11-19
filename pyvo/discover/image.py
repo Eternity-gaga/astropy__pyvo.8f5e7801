@@ -112,8 +112,6 @@ class ImageFound(obscore.ObsCoreMetadata):
 
     @classmethod
     def from_obscore_recs(cls, origin_service, obscore_result):
-        if not obscore_result:
-            return
 
         ap_table = obscore_result.to_table()
         our_keys = [n for n in ap_table.colnames if n in cls.attr_names]
