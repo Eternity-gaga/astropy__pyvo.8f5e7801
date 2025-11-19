@@ -151,11 +151,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
 
             response = self._session.get(tables_url, stream=True)
 
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, tables_url)
-
             # requests doesn't decode the content by default
             response.raw.read = partial(response.raw.read, decode_content=True)
 
