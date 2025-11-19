@@ -6,9 +6,10 @@ from functools import partial, wraps
 def stream_decode_content(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        raw = func(*args, **kwargs)
-        raw.read = partial(raw.read, decode_content=True)
-        return raw
+        """TODO: Implement this function"""
+        stream = func(*args, **kwargs)
+        stream.read = partial(stream.read, decode_content=True)
+        return stream
 
     return wrapper
 
