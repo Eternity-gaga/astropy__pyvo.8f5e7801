@@ -885,8 +885,6 @@ class Record(Mapping):
         if not dir:
             raise ValueError(
                 "make_dataset_filename(): no dir parameter provided")
-        if not os.path.exists(dir):
-            os.mkdir(dir)
         if not os.path.isdir(dir):
             raise ValueError("{}: not a directory".format(dir))
 
@@ -910,12 +908,6 @@ class Record(Mapping):
             while n > 0 and not os.path.exists(mkpath(n)):
                 n -= 1
         if n > 0:
-            n += 1
-        if n == 0:
-            # never wrote a file of form, base-n.ext; try base.ext
-            path = os.path.join(dir, "{}.{}".format(base, ext))
-            if not os.path.exists(path):
-                return path
             n += 1
         # find next available name
         while os.path.exists(mkpath(n)):
