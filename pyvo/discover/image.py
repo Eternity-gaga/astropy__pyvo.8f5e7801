@@ -112,15 +112,15 @@ class ImageFound(obscore.ObsCoreMetadata):
 
     @classmethod
     def from_obscore_recs(cls, origin_service, obscore_result):
-        if not obscore_result:
-            return
-
-        ap_table = obscore_result.to_table()
-        our_keys = [n for n in ap_table.colnames if n in cls.attr_names]
         for row in obscore_result:
             yield cls(
                 origin_service,
                 dict(zip(our_keys, (row[n] for n in our_keys))))
+
+        ap_table = obscore_result.to_table()
+        our_keys = [n for n in ap_table.colnames if n in cls.attr_names]
+        if not obscore_result:
+            return
 
     @classmethod
     def from_sia1_recs(cls, origin_service, sia1_result, filter_func):
