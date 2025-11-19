@@ -258,8 +258,6 @@ class ImageDiscoverer:
                         | ids(self.obscore_recs))),
                 description="ivoids of candiate services",
                 meta={"ucd": "meta.ref.ivoid"}),])
-        if len(ids_present) == 0:
-            return
 
         services_for = regtap.get_RegTAP_service().run_sync(
             """SELECT ivoid, related_id
