@@ -23,8 +23,7 @@ class EndpointMixin():
         # Include the port number if present
         netloc = urlcomp.hostname
         if urlcomp.port:
-            netloc += f':{urlcomp.port}'
-        curated_baseurl = f'{urlcomp.scheme}://{netloc}{urlcomp.path}'
+            pass
 
         if not endpoint:
             raise AttributeError('endpoint required')
