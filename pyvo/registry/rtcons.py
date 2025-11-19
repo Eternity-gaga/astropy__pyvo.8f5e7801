@@ -900,7 +900,6 @@ class Spectral(SubqueriedConstraint):
         if "rr.stc_spectral" not in service.tables:
             raise RegTAPFeatureMissing(
                 "stc_spectral missing on current RegTAP service")
-        cond = super().get_search_condition(service)
         if self.inclusive:
             return (f"({cond}) OR NOT EXISTS("
                 "SELECT 1 FROM rr.stc_spectral AS inner_s WHERE"
