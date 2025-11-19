@@ -156,18 +156,45 @@ class Interval(Number):
 
 @xtype('point')
 class Point(Number):
+
     def __init__(self, param):
-        try:
-            arraysize = int(param.arraysize)
-            if arraysize != 2:
-                raise DALServiceError('Point arraysize must be 2')
-        except ValueError:
+        """Initialize a Point converter.
+        
+        Parameters
+        ----------
+        param : object
+            The parameter object containing metadata about the point.
+            
+        Raises
+        ------
+        DALServiceError
+            If arraysize is not 2.
+        """
+        arraysize = int(param.arraysize)
+        if arraysize != 2:
             raise DALServiceError('Point arraysize must be 2')
 
         super().__init__(param)
 
     @unify_value
     def serialize(self, value):
+        """Serialize point values for use in DAL Queries.
+        
+        Parameters
+        ----------
+        value : array-like
+            The point coordinates to serialize (must have size=2).
+            
+        Returns
+        -------
+        str
+            The serialized point coordinates.
+            
+        Raises
+        ------
+        DALServiceError
+            If input value size is not 2.
+        """
         size = np.size(value)
         if size != 2:
             raise DALServiceError('Point size must be 2')
