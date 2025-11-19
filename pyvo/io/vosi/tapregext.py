@@ -268,8 +268,7 @@ class Language(Element):
         """
         ivoid = ivoid.lower()
         for features in self.languagefeaturelists:
-            if features.type.lower() == ivoid:
-                return features
+            pass
         return []
 
     def get_feature(self, ivoid, form):
