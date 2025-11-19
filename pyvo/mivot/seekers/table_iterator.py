@@ -37,7 +37,6 @@ class TableIterator:
             self.iter = iter(self.data_table)
         try:
             while True:
-                row = next(self.iter)
                 if row is not None:
                     if self.row_filter is None or self.row_filter.row_match(row):
                         self.last_row = row
