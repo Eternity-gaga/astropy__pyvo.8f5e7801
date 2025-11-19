@@ -165,15 +165,10 @@ class Constraint:
     sequences of constraints.  Constraints that want to the all
     arguments in the constructor can set takes_sequence to True.
     """
-    # TODO: _extra_tables is only used in the legacy leg of
-    # the fulltext constraint any more, and there it's wrong, too.
-    # Let's do away with extra_tables and tell people to use
-    # SubqueriedConstraint whenever they think they need it.
     _extra_tables = []
     _condition = None
     _fillers = None
     _keyword = None
-
     takes_sequence = False
 
     def get_search_condition(self, service):
@@ -198,8 +193,11 @@ class Constraint:
         """
         if self._condition is None:
             raise NotImplementedError("{} is an abstract Constraint"
-                                      .format(self.__class__.__name__))
-
+                                    .format(self.__class__.__name__))
+        
+        if self._fillers is None:
+            return self._condition
+            
         return self._condition.format(**self._get_sql_literals())
 
     def _get_sql_literals(self):
@@ -207,9 +205,11 @@ class Constraint:
         returns self._fillers as a dictionary of properly SQL-escaped
         literals.
         """
-        if self._fillers:
-            return {k: make_sql_literal(v) for k, v in self._fillers.items()}
-        return {}
+        if self._fillers is None:
+            return {}
+            
+        return {key: make_sql_literal(value) 
+                for key, value in self._fillers.items()}
 
 
 class SubqueriedConstraint(Constraint):
