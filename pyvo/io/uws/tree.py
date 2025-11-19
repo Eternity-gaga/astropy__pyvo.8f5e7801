@@ -147,6 +147,7 @@ class JobSummary(Element):
 
     @quote.formatter
     def quote(self):
+        """TODO: Implement this function"""
         try:
             return str(XSOutDate(self._quote))
         except ValueError:
