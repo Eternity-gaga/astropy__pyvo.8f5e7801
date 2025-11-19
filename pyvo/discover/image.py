@@ -124,32 +124,7 @@ class ImageFound(obscore.ObsCoreMetadata):
 
     @classmethod
     def from_sia1_recs(cls, origin_service, sia1_result, filter_func):
-        for rec in sia1_result:
-            if not filter_func(rec):
-                continue
-            mapped = {
-                "dataproduct_type": "image" if rec.naxes == 2 else "cube",
-                "access_url": rec.acref,
-                "em_max": None if rec.bandpass_hilimit is None
-                    else rec.bandpass_hilimit.to(u.m).value,
-                "em_min": None if rec.bandpass_lolimit is None
-                    else rec.bandpass_lolimit.to(u.m).value,
-                # Sigh.  Try to guess exposure time?
-                "t_min": None if rec.dateobs is None
-                    else rec.dateobs.mjd,
-                "t_max": None if rec.dateobs is None
-                    else rec.dateobs.mjd,
-                "access_estsize": None if rec.filesize is None
-                    else rec.filesize/1024,
-                "access_format": rec.format,
-                "instrument_name": rec.instr,
-                "s_xel1": rec.naxis[0].to(u.pix).value,
-                "s_xel2": rec.naxis[1].to(u.pix).value,
-                "s_ra": rec.pos.icrs.ra.to(u.deg).value,
-                "s_dec": rec.pos.icrs.dec.to(u.deg).value,
-                "obs_title": rec.title,
-            }
-            yield cls(origin_service, mapped)
+        pass
 
 
 def _clean_for(records: List[Queriable], ivoids_to_remove: Set[str]):
