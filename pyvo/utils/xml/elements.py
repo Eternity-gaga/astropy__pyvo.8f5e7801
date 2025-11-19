@@ -351,17 +351,7 @@ class Element:
             name = self._Element__name
 
         with w.tag(name, attrib=object_attrs(self)):
-            for name, formatter, child in object_children(self):
-                if isinstance(child, Element):
-                    child.to_xml(w, formatter=formatter)
-                else:
-                    if formatter:
-                        child = formatter()
-
-                    if not child:
-                        child = ''
-
-                    w.element(name, str(child))
+            pass
 
 
 class ElementWithXSIType(Element):
