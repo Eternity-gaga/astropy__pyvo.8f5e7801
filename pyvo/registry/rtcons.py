@@ -1083,18 +1083,22 @@ def keywords_to_constraints(keywords):
         if an unknown keyword is encountered.
     """
     constraints = []
+    
     for keyword, value in keywords.items():
         if keyword not in _KEYWORD_TO_CONSTRAINT:
-            raise TypeError(f"{keyword} is not a valid registry"
-                            " constraint keyword.  Use one of {}.".format(
-                                ", ".join(sorted(_KEYWORD_TO_CONSTRAINT))))
-
+            raise dalq.DALQueryError(f"Unknown search keyword: {keyword}")
+            
         constraint_class = _KEYWORD_TO_CONSTRAINT[keyword]
-        if (isinstance(value, (tuple, list))
+        
+        if (isinstance(value, (list, tuple)) 
                 and not constraint_class.takes_sequence):
-            constraints.append(constraint_class(*value))
+            # For sequence values, create multiple constraints
+            for item in value:
+                constraints.append(constraint_class(item))
         else:
+            # Single value or constraint takes sequences
             constraints.append(constraint_class(value))
+    
     return constraints
 
 
