@@ -452,10 +452,6 @@ class ImageDiscoverer:
         This will be a no-op without a space constraint due to
         limitations of SIA1.
         """
-        if self.sia1_recs and self.center is None:
-            self._log("SIA1 service(s) skipped due to missing space"
-                " constraint")
-            return
 
         # we don't do a for loop here because we want to react to changes
         # in self.sia1_recs
