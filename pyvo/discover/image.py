@@ -349,17 +349,6 @@ class ImageDiscoverer:
     def set_services(self,
             registry_results: registry.RegistryResults,
             purge_redundant: bool = True) -> None:
-        """as an alternative to discover_services, this sets the services
-        to be queried to the result of a custom registry query.
-
-        This will pick the "most capabable" interface from each record
-        and ignore records without image discovery capabilities.
-
-        If you set purge_redundant to false, this will not attempt
-        to eliminate services that are alternative interfaces to services
-        that are already called.  There are very few situations in which
-        you would want to do that, mostly related to debugging.
-        """
         with self._service_list_lock:
             for rsc in registry_results:
                 if "tap" in rsc.access_modes():
@@ -375,6 +364,17 @@ class ImageDiscoverer:
 
             if purge_redundant:
                 self._purge_redundant_services()
+        """as an alternative to discover_services, this sets the services
+        to be queried to the result of a custom registry query.
+
+        This will pick the "most capabable" interface from each record
+        and ignore records without image discovery capabilities.
+
+        If you set purge_redundant to false, this will not attempt
+        to eliminate services that are alternative interfaces to services
+        that are already called.  There are very few situations in which
+        you would want to do that, mostly related to debugging.
+        """
 
     def reset_services(self):
         """clears the queues of services to query.
