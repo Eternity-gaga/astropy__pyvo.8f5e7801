@@ -302,7 +302,6 @@ class MivotViewer:
         if self._annotation_seeker is None:
             return None
         child_template = self._annotation_seeker.get_templates_block(tableref)
-        child = child_template.findall("*")
         collection = XPath.x_path(self._annotation_seeker.get_templates_block(tableref),
                                   ".//" + Ele.COLLECTION)
         instance = XPath.x_path(self._annotation_seeker.get_templates_block(tableref), ".//" + Ele.INSTANCE)
