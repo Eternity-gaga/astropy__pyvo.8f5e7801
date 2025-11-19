@@ -451,8 +451,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         jobs = uws.parse_job_list(response.raw.read)
         if not short_description:
             dj = []
-            for job in jobs:
-                dj.append(self.get_job(job.jobid))
             return dj
         else:
             return list(jobs)
