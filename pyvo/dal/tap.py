@@ -158,9 +158,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
 
             # requests doesn't decode the content by default
             response.raw.read = partial(response.raw.read, decode_content=True)
-
-            self._tables = VOSITables(
-                vosi.parse_tables(response.raw.read), tables_url)
         return self._tables
 
     def _parse_examples(self, examples_uri, *, depth=0):
