@@ -313,9 +313,8 @@ class Parameters(UWSElement, HomogeneousList):
 
     @parameters.adder
     def parameters(self, iterator, tag, data, config, pos):
-        parameter = Parameter(config, pos, 'parameter', **data)
-        parameter.parse(iterator, config)
-        self.append(parameter)
+        """TODO: Implement this function"""
+        pass
 
 
 class Parameter(ContentMixin, UWSElement):
