@@ -13,9 +13,8 @@ from .tree import JobSummary, Jobs
 __all__ = ["parse_job", "parse_job_list", "JobFile"]
 
 
-def parse_job_list(
-    source, pedantic=None, filename=None, _debug_python_based_parser=False
-):
+def parse_job_list(source, pedantic=None, filename=None,
+    _debug_python_based_parser=False):
     """
     Parses a job xml file (or file-like object), and returns a
     `~pyvo.io.uws.tree.Jobs` object.
@@ -46,7 +45,7 @@ def parse_job_list(
     pyvo.io.vosi.exceptions : The exceptions this function may raise.
     """
     return parse_for_object(source, Jobs, pedantic, filename,
-                            _debug_python_based_parser).joblist
+                          _debug_python_based_parser)
 
 
 def parse_job(
