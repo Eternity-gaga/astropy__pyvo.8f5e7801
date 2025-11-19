@@ -1060,10 +1060,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         setattr(self, "_band", band)
 
         if not isinstance(band, Quantity):
-            valerr = ValueError(
-                'Band must be specified with exactly two values, ',
-                'expressing a frequency or wavelength range'
-            )
 
             try:
                 # assume meters
