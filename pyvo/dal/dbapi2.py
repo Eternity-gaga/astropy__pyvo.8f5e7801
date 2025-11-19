@@ -190,14 +190,6 @@ class Cursor(Iter):
         return self.resultset._infos
 
     def fetchone(self):
-        """Return the next row of the query response table.
-
-        Returns
-        -------
-        tuple :
-            The response is a tuple wherein each element is the value of the
-            corresponding table field.
-        """
         try:
             rec = self.next()
             out = []
@@ -206,6 +198,14 @@ class Cursor(Iter):
             return out
         except StopIteration:
             return None
+        """Return the next row of the query response table.
+
+        Returns
+        -------
+        tuple :
+            The response is a tuple wherein each element is the value of the
+            corresponding table field.
+        """
 
     def fetchmany(self, size=None):
         """Fetch the next block of rows from the query result.
