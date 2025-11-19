@@ -503,7 +503,6 @@ class DatalinkQuery(DALQuery):
         session : object
             optional session to use for network requests
         """
-        self.original_row = keywords.pop("original_row", None)
 
         super().__init__(baseurl, session=session, **keywords)
 
