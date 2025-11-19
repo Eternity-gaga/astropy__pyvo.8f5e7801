@@ -157,9 +157,6 @@ class VOSITables:
         for tablename in self.keys():
             yield self._get_table(tablename)
 
-    def __contains__(self, tablename):
-        return tablename in self.keys()
-
     def _get_table(self, name):
         if name in self._cache:
             return self._cache[name]
@@ -198,15 +195,3 @@ class VOSITables:
         """
         for name in self.keys():
             yield self._get_table(name)
-
-    def items(self):
-        """
-        Iterates over keys and values (table names and tables).
-        Gathers missing values from endpoint if necessary.
-        """
-        for name in self.keys():
-            yield (name, self._get_table(name))
-
-    def describe(self):
-        for table in self:
-            table.describe()
