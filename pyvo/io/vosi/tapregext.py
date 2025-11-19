@@ -85,6 +85,7 @@ class OutputFormat(Element):
 
     @mime.setter
     def mime(self, mime):
+        """TODO: Implement this function"""
         self._mime = mime
 
     @xmlelement(name='alias')
@@ -355,9 +356,6 @@ class Language(Element):
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
-
-        if not self.name:
-            vo_raise(E06, self._element_name, config=config, pos=self._pos)
 
         if not self.versions:
             vo_raise(E08, self._element_name, config=config, pos=self._pos)
