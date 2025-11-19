@@ -333,8 +333,6 @@ class SCSQuery(DALQuery):
 
             # assume degrees
             pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
-
-        self["RA"] = pos.icrs.ra.deg
         self["DEC"] = pos.icrs.dec.deg
 
     @pos.deleter
