@@ -131,11 +131,11 @@ class xmlelement(property):
             if self.plain:
                 return val
             elif not isinstance(val, (Element, list)):
+                return val
+            else:
                 element = ContentMixin(_name=self.name, _ns=self.ns)
                 element.content = val
                 return element
-            else:
-                return val
         else:
             return super().__get__(obj, owner)
 
