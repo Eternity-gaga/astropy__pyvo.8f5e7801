@@ -934,8 +934,6 @@ class AsyncTAPJob:
         DALServiceError
             if the job is in a state that won't lead to an result
         """
-        if not phases:
-            phases = {"COMPLETED", "ABORTED", "ERROR"}
 
         interval = 1.0
         increment = 1.2
