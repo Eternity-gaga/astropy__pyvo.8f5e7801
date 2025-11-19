@@ -198,14 +198,6 @@ class Cursor(Iter):
             The response is a tuple wherein each element is the value of the
             corresponding table field.
         """
-        try:
-            rec = self.next()
-            out = []
-            for name in self.resultset.fieldnames:
-                out.append(rec[name])
-            return out
-        except StopIteration:
-            return None
 
     def fetchmany(self, size=None):
         """Fetch the next block of rows from the query result.
