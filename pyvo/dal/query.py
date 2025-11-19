@@ -283,23 +283,75 @@ class DALResults:
     the response.  Alternatively, it can provide results via a Cursor
     (compliant with the Python Database API) or an iterable.
     """
-    @classmethod
-    @stream_decode_content
-    def _from_result_url(cls, result_url, session):
-        return session.get(result_url, stream=True).raw
 
-    @classmethod
-    def from_result_url(cls, result_url, *, session=None):
+    @property
+    def status(self):
         """
-        Create a result object from a url.
+        The query status as a 2-element tuple e.g. ('OK', 'Everythings fine')
+        """
+        return self._status
 
-        Uses the optional session to make the request.
+    def getcolumn(self, name):
         """
-        session = use_session(session)
-        return cls(
-            votableparse(cls._from_result_url(result_url, session).read),
-            url=result_url,
-            session=session)
+        return a numpy array containing the values for the column with the
+        given name
+        """
+        try:
+            if name not in self.fieldnames:
+                name = self.resultstable.get_field_by_id(name).name
+
+            return self.resultstable.array[name]
+        except KeyError:
+            raise KeyError("No such column: {}".format(name))
+
+    def fieldname_with_ucd(self, ucd):
+        """
+        return the field name that has a given UCD value or None if the UCD
+        is not found.
+        """
+        search_ucds = set(parse_ucd(ucd, has_colon=True))
+
+        for field in (field for field in self.fielddescs if field.ucd):
+            field_ucds = set(parse_ucd(field.ucd, has_colon=True))
+
+            if search_ucds & field_ucds:
+                return field.name
+
+        return None
+
+    @property
+    def votable(self):
+        """
+        The complete votable XML Document `astropy.io.votable.tree.VOTableFile`
+        """
+        return self._votable
+
+    def fieldname_with_utype(self, utype):
+        """
+        return the field name that has a given UType value or None if the UType
+        is not found.
+        """
+        utype = utype.lower()
+        try:
+            iterchain = (
+                self.getdesc(fieldname) for fieldname in self.fieldnames)
+            iterchain = (field for field in iterchain if (field.utype or "").lower() == utype)
+            return next(iterchain).name
+        except StopIteration:
+            return None
+
+    def _findinfos(self, votable):
+        # this can be overridden to specialize for a particular DAL protocol
+        infos = {}
+        res = self._findresultsresource(votable)
+        for info in res.infos:
+            infos[info.name] = info.value
+        for info in votable.infos:
+            infos[info.name] = info.value
+        return infos
+
+    def __repr__(self):
+        return f"<DALResults{repr(self.to_table())[1:]}"
 
     def __init__(self, votable, *, url=None, session=None):
         """
@@ -353,46 +405,13 @@ class DALResults:
 
         self._infos = self._findinfos(votable)
 
-    def _findresultstable(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        res = self._findresultsresource(votable)
-        if not res or len(res.tables) < 1:
-            return None
-        return res.tables[0]
-
-    def _findresultsresource(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        if len(votable.resources) < 1:
-            return None
-        for res in votable.resources:
-            if res.type.lower() == "results":
-                return res
-        return votable.resources[0]
-
-    def _findstatus(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-
-        # look first in the result resource
-        res = self._findresultsresource(votable)
-        if res:
-            # should be a RESOURCE/INFO
-            info = self._findstatusinfo(res.infos)
-            if info:
-                return (info.value, info.content)
-
-            # if not there, check inside first table
-            if len(res.tables) > 0:
-                info = self._findstatusinfo(res.tables[0].infos)
-                if info:
-                    return (info.value, info.content)
-
-        # otherwise, look just below the root element
-        info = self._findstatusinfo(votable.infos)
-        if info:
-            return (info.value, info.content)
-
-        # assume it's okay
-        return ("OK", "QUERY_STATUS not specified")
+    @property
+    def table(self):
+        warn(AstropyDeprecationWarning(
+            'Using the table property is deprecated. '
+            'Please use the to_table() instead.'
+        ))
+        return self.to_table()
 
     def _findstatusinfo(self, infos):
         # this can be overridden to specialize for a particular DAL protocol
@@ -404,40 +423,6 @@ class DALResults:
                 status = info
         return status
 
-    def _findinfos(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        infos = {}
-        res = self._findresultsresource(votable)
-        for info in res.infos:
-            infos[info.name] = info.value
-        for info in votable.infos:
-            infos[info.name] = info.value
-        return infos
-
-    def __repr__(self):
-        return f"<DALResults{repr(self.to_table())[1:]}"
-
-    @property
-    def queryurl(self):
-        """
-        the URL query that produced these results.  None is returned if unknown
-        """
-        return self._url
-
-    @property
-    def votable(self):
-        """
-        The complete votable XML Document `astropy.io.votable.tree.VOTableFile`
-        """
-        return self._votable
-
-    @property
-    def resultstable(self):
-        """
-        The votable XML element `astropy.io.votable.tree.TableElement`
-        """
-        return self._resultstable
-
     def to_table(self):
         """
         Returns a astropy Table object.
@@ -448,161 +433,31 @@ class DALResults:
         """
         return self.resultstable.to_table(use_names_over_ids=True)
 
-    def to_qtable(self):
-        """
-        Returns a astropy QTable object containing quantities instead of simple
-        values
+    def _findresultstable(self, votable):
+        # this can be overridden to specialize for a particular DAL protocol
+        res = self._findresultsresource(votable)
+        if not res or len(res.tables) < 1:
+            return None
+        return res.tables[0]
 
-        Returns
-        -------
-        `astropy.table.QTable`
+    @classmethod
+    def from_result_url(cls, result_url, *, session=None):
         """
-        return QTable(self.resultstable.to_table(use_names_over_ids=True))
+        Create a result object from a url.
 
-    @property
-    def table(self):
-        warn(AstropyDeprecationWarning(
-            'Using the table property is deprecated. '
-            'Please use the to_table() instead.'
-        ))
-        return self.to_table()
+        Uses the optional session to make the request.
+        """
+        session = use_session(session)
+        return cls(
+            votableparse(cls._from_result_url(result_url, session).read),
+            url=result_url,
+            session=session)
 
     def __len__(self):
         """
         return the record count
         """
         return len(self.resultstable.array)
-
-    def __getitem__(self, indx):
-        """
-        if indx is a string, r[indx] will return the field with the name of
-        indx; if indx is an integer, r[indx] will return the indx-th record.
-        """
-        if isinstance(indx, int):
-            return self.getrecord(indx)
-        elif isinstance(indx, tuple):
-            return self.getvalue(*indx)
-        else:
-            return self.getcolumn(indx)
-
-    @property
-    def fieldnames(self):
-        """
-        return the names of the columns.  These are the names that are used
-        to access values from the dictionaries returned by getrecord().  They
-        correspond to the column name.
-        """
-        return self._fldnames
-
-    @property
-    def fielddescs(self):
-        """
-        return the full metadata the columns as a list of Field instances,
-        a simple object with attributes corresponding the the VOTable FIELD
-        attributes, namely: name, id, type, ucd, utype, arraysize, description
-        """
-        return self.resultstable.fields
-
-    @property
-    def status(self):
-        """
-        The query status as a 2-element tuple e.g. ('OK', 'Everythings fine')
-        """
-        return self._status
-
-    def fieldname_with_ucd(self, ucd):
-        """
-        return the field name that has a given UCD value or None if the UCD
-        is not found.
-        """
-        search_ucds = set(parse_ucd(ucd, has_colon=True))
-
-        for field in (field for field in self.fielddescs if field.ucd):
-            field_ucds = set(parse_ucd(field.ucd, has_colon=True))
-
-            if search_ucds & field_ucds:
-                return field.name
-
-        return None
-
-    def fieldname_with_utype(self, utype):
-        """
-        return the field name that has a given UType value or None if the UType
-        is not found.
-        """
-        utype = utype.lower()
-        try:
-            iterchain = (
-                self.getdesc(fieldname) for fieldname in self.fieldnames)
-            iterchain = (field for field in iterchain if (field.utype or "").lower() == utype)
-            return next(iterchain).name
-        except StopIteration:
-            return None
-
-    def getcolumn(self, name):
-        """
-        return a numpy array containing the values for the column with the
-        given name
-        """
-        try:
-            if name not in self.fieldnames:
-                name = self.resultstable.get_field_by_id(name).name
-
-            return self.resultstable.array[name]
-        except KeyError:
-            raise KeyError("No such column: {}".format(name))
-
-    def getrecord(self, index):
-        """
-        return a representation of a result record that follows dictionary
-        semantics.  The keys of the dictionary are those returned by this
-        instance's fieldnames attribute.The returned record may have additional
-        accessor methods for getting at stardard DAL response metadata
-        (e.g. ra, dec).
-
-        Parameters
-        ----------
-        index : int
-           the integer index of the desired record where 0 returns the first
-           record
-
-        Returns
-        -------
-        Record
-           a dictionary-like wrapper containing the result record metadata.
-
-        Raises
-        ------
-        IndexError
-           if index is negative or equal or larger than the number of rows in
-           the result table.
-
-        See Also
-        --------
-        Record
-        """
-        return Record(self, index, session=self._session)
-
-    def getvalue(self, name, index):
-        """
-        return the value of a record attribute--a value from a column and row.
-
-        Parameters
-        ----------
-        name : str
-           the name of the attribute (column)
-        index : int
-           the zero-based index of the record
-
-        Raises
-        ------
-        IndexError
-           if index is negative or equal or larger than the
-           number of rows in the result table.
-        KeyError
-           if name is not a recognized column name
-        """
-        return self.getrecord(index)[name]
 
     def getdesc(self, name):
         """
@@ -641,6 +496,68 @@ class DALResults:
             yield out
             pos += 1
 
+    @property
+    def queryurl(self):
+        """
+        the URL query that produced these results.  None is returned if unknown
+        """
+        return self._url
+
+    @property
+    def fieldnames(self):
+        """
+        return the names of the columns.  These are the names that are used
+        to access values from the dictionaries returned by getrecord().  They
+        correspond to the column name.
+        """
+        return self._fldnames
+
+    def getvalue(self, name, index):
+        """
+        return the value of a record attribute--a value from a column and row.
+
+        Parameters
+        ----------
+        name : str
+           the name of the attribute (column)
+        index : int
+           the zero-based index of the record
+
+        Raises
+        ------
+        IndexError
+           if index is negative or equal or larger than the
+           number of rows in the result table.
+        KeyError
+           if name is not a recognized column name
+        """
+        return self.getrecord(index)[name]
+
+    def _findstatus(self, votable):
+        # this can be overridden to specialize for a particular DAL protocol
+
+        # look first in the result resource
+        res = self._findresultsresource(votable)
+        if res:
+            # should be a RESOURCE/INFO
+            info = self._findstatusinfo(res.infos)
+            if info:
+                return (info.value, info.content)
+
+            # if not there, check inside first table
+            if len(res.tables) > 0:
+                info = self._findstatusinfo(res.tables[0].infos)
+                if info:
+                    return (info.value, info.content)
+
+        # otherwise, look just below the root element
+        info = self._findstatusinfo(votable.infos)
+        if info:
+            return (info.value, info.content)
+
+        # assume it's okay
+        return ("OK", "QUERY_STATUS not specified")
+
     def broadcast_samp(self, *, client_name=None):
         """
         Broadcast the table to ``client_name`` via SAMP
@@ -649,6 +566,22 @@ class DALResults:
             samp.send_table_to(
                 conn, self.to_table(),
                 client_name=client_name, name=self.queryurl)
+    @classmethod
+    @stream_decode_content
+    def _from_result_url(cls, result_url, session):
+        return session.get(result_url, stream=True).raw
+
+    def __getitem__(self, indx):
+        """
+        if indx is a string, r[indx] will return the field with the name of
+        indx; if indx is an integer, r[indx] will return the indx-th record.
+        """
+        if isinstance(indx, int):
+            return self.getrecord(indx)
+        elif isinstance(indx, tuple):
+            return self.getvalue(*indx)
+        else:
+            return self.getcolumn(indx)
 
     def cursor(self):
         """
@@ -657,6 +590,73 @@ class DALResults:
         """
         from .dbapi2 import Cursor
         return Cursor(self)
+
+    def to_qtable(self):
+        """
+        Returns a astropy QTable object containing quantities instead of simple
+        values
+
+        Returns
+        -------
+        `astropy.table.QTable`
+        """
+        return QTable(self.resultstable.to_table(use_names_over_ids=True))
+
+    @property
+    def fielddescs(self):
+        """
+        return the full metadata the columns as a list of Field instances,
+        a simple object with attributes corresponding the the VOTable FIELD
+        attributes, namely: name, id, type, ucd, utype, arraysize, description
+        """
+        return self.resultstable.fields
+
+    def getrecord(self, index):
+        """
+        return a representation of a result record that follows dictionary
+        semantics.  The keys of the dictionary are those returned by this
+        instance's fieldnames attribute.The returned record may have additional
+        accessor methods for getting at stardard DAL response metadata
+        (e.g. ra, dec).
+
+        Parameters
+        ----------
+        index : int
+           the integer index of the desired record where 0 returns the first
+           record
+
+        Returns
+        -------
+        Record
+           a dictionary-like wrapper containing the result record metadata.
+
+        Raises
+        ------
+        IndexError
+           if index is negative or equal or larger than the number of rows in
+           the result table.
+
+        See Also
+        --------
+        Record
+        """
+        return Record(self, index, session=self._session)
+
+    @property
+    def resultstable(self):
+        """
+        The votable XML element `astropy.io.votable.tree.TableElement`
+        """
+        return self._resultstable
+
+    def _findresultsresource(self, votable):
+        # this can be overridden to specialize for a particular DAL protocol
+        if len(votable.resources) < 1:
+            return None
+        for res in votable.resources:
+            if res.type.lower() == "results":
+                return res
+        return votable.resources[0]
 
 
 class Record(Mapping):
