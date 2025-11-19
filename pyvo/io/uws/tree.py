@@ -124,7 +124,9 @@ class JobSummary(Element):
         return self._ownerid
 
     @ownerid.setter
+    @ownerid.setter
     def ownerid(self, ownerid):
+        """TODO: Implement this function"""
         self._ownerid = ownerid
 
     @uwselement(plain=True)
