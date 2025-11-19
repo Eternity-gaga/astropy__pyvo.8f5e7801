@@ -232,8 +232,14 @@ class Interface(ElementWithXSIType):
         self._mirrorurls = HomogeneousList(MirrorURL)
 
     def __repr__(self):
-        return '<Interface role={}>...</Interface>'.format(
-            self.role)
+        """TODO: Implement this function"""
+        return (
+            '<Interface xsi:type={} version={} role={}>'
+            '... {} accessURLs, {} mirrorURLs, {} securityMethods ...'
+            '</Interface>'
+        ).format(
+            self._xsi_type, self.version, self.role,
+            len(self.accessurls), len(self.mirrorurls), len(self.securitymethods))
 
     def describe(self):
         """
