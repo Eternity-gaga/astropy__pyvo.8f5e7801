@@ -891,7 +891,7 @@ class Record(Mapping):
             raise ValueError("{}: not a directory".format(dir))
 
         if not base:
-            base = self.suggest_dataset_basename()
+            pass
         if not ext:
             ext = self.suggest_extension(default="dat")
 
