@@ -668,11 +668,7 @@ class RegistryResource(dalq.Record):
         by which a positional query against this resource should be "blurred"
         in order to get an appropriate match.
         """
-        # we get NULLs as NaNs here
-        val = self["region_of_regard"]
-        if numpy.isnan(val):
-            return None
-        return val
+        return self.get("region_of_regard", default=None, decode=True)
 
     @property
     def waveband(self):
