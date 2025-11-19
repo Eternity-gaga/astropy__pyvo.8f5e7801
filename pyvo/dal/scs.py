@@ -353,24 +353,13 @@ class SCSQuery(DALQuery):
 
     @radius.setter
     def radius(self, radius):
-        setattr(self, "_radius", radius)
-
+        """TODO: Implement this function"""
         if not isinstance(radius, Quantity):
-            valerr = ValueError("Radius must be exactly one value")
-
-            try:
-                # assume degrees
-                radius = radius * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(radius):
-                    raise valerr
-            except TypeError:
-                pass  # len 1
-
-        self["SR"] = radius.to(Unit("deg")).value
+            radius = Quantity(radius, unit='deg')
+    
+        radius_deg = radius.to('deg').value
+        setattr(self, "_radius", radius)
+        self["SR"] = radius_deg
 
     @radius.deleter
     def radius(self):
