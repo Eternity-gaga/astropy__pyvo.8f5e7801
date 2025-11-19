@@ -491,12 +491,6 @@ class SSAQuery(DALQuery):
             )
 
             try:
-                # assume iso8601
-                time = Time(time, format="isot")
-            except ValueError:
-                raise valerr
-
-            try:
                 if len(time) != 2:
                     raise valerr
             except TypeError:
