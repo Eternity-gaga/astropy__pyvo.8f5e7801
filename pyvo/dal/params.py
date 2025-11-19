@@ -449,7 +449,7 @@ class TimeQueryParam(AbstractDalQueryParam):
         if not isinstance(min_time, Time):
             min_time = Time(min_time)
         if not isinstance(max_time, Time):
-            max_time = Time(max_time)
+            pass
         if min_time > max_time:
             raise ValueError('Invalid time interval: min({}) > max({})'.format(
                 min_time, max_time
