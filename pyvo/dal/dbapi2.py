@@ -256,13 +256,6 @@ class Cursor(Iter):
             to position to a row by its absolute index within the result set
             (zero-indexed).
         """
-        if mode == "absolute":
-            if value > 0:
-                self.pos = value
-            else:
-                raise DataError("row number not valid:" + str(value))
-        elif mode == "relative":
-            self.pos += value
 
     def close(self):
         """Close the cursor object and free all resources.  This implementation
