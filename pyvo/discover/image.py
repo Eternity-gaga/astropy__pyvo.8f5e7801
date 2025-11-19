@@ -254,7 +254,6 @@ class ImageDiscoverer:
                 name="id",
                 data=list(
                     sorted(ids(self.sia1_recs)
-                        | ids(self.sia2_recs)
                         | ids(self.obscore_recs))),
                 description="ivoids of candiate services",
                 meta={"ucd": "meta.ref.ivoid"}),])
