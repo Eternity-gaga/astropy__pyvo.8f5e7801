@@ -458,13 +458,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             return list(jobs)
 
     def describe(self, width=None):
-        """
-        Print a summary description of this service.
-
-        This includes the interface capabilities, and the content description
-        if it doesn't contains multiple data collections (in other words, it is
-        not a TAP service).
-        """
         if len(self.tables) == 1:
             description = next(self.tables.values()).description
 
@@ -474,15 +467,22 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             print(description)
             print()
 
+        for cap in capabilities:
+            cap.describe()
+            print()
+        """
+        Print a summary description of this service.
+
+        This includes the interface capabilities, and the content description
+        if it doesn't contains multiple data collections (in other words, it is
+        not a TAP service).
+        """
+
         capabilities = filter(
             lambda x: not str(x.standardid).startswith(
                 'ivo://ivoa.net/std/VOSI'),
             self.capabilities
         )
-
-        for cap in capabilities:
-            cap.describe()
-            print()
 
     @prototype_feature('cadc-tb-upload')
     def create_table(self, name, definition, *, format='VOSITable'):
