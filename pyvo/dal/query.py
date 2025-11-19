@@ -626,11 +626,6 @@ class DALResults:
         return self.resultstable.get_field_by_id_or_name(name)
 
     def __iter__(self):
-        """
-        return a python iterable for stepping through the records in this
-        result
-        """
-        pos = 0
 
         while True:
             try:
@@ -640,6 +635,11 @@ class DALResults:
 
             yield out
             pos += 1
+        """
+        return a python iterable for stepping through the records in this
+        result
+        """
+        pos = 0
 
     def broadcast_samp(self, *, client_name=None):
         """
