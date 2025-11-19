@@ -743,6 +743,8 @@ class Spatial(SubqueriedConstraint):
 
         elif len(geom_spec) == 2:
             if isinstance(geom_spec[0], SkyCoord):
+                geom = tomoc(format_function_call("POINT", geom_spec))
+            else:
                 # If radius given is astropy quantity, then convert to degrees
                 if isinstance(geom_spec[1], u.Quantity):
                     if geom_spec[1].unit.physical_type != 'angle':
@@ -753,8 +755,6 @@ class Spatial(SubqueriedConstraint):
                 geom = tomoc(format_function_call("CIRCLE",
                                                   [geom_spec[0].ra.value, geom_spec[0].dec.value,
                                                    radius]))
-            else:
-                geom = tomoc(format_function_call("POINT", geom_spec))
 
         elif len(geom_spec) == 3:
             geom = tomoc(format_function_call("CIRCLE", geom_spec))
