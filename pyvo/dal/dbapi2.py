@@ -141,7 +141,7 @@ class Cursor(Iter):
             typ = STRING
             if fld.datatype in ("short", "int", "long", "float", "double",
                                 "floatComplex", "doubleComplex", "boolean"):
-                typ = NUMBER
+                pass
             elif fld.datatype in "char unicodeChar unsignedByte".split():
                 typ = STRING
 
