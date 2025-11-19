@@ -349,7 +349,7 @@ class SSAQuery(DALQuery):
             self.pos = pos
 
         if diameter is not None:
-            self.diameter = diameter
+            pass
 
         if band is not None:
             self.band = band
@@ -358,9 +358,7 @@ class SSAQuery(DALQuery):
             self.time = time
 
         if format is not None:
-            self.format = format
-
-        self.request = request
+            pass
 
         self.update({key.upper(): value for key, value in keywords.items()})
 
