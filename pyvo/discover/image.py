@@ -623,11 +623,6 @@ def images_globally(
         queried with which result (and possibly more).  So far, this
         is not considered machine-readable.
     """
-    discoverer = ImageDiscoverer(
-        space=space, spectrum=spectrum, time=time,
-        inclusive=inclusive,
-        watcher=watcher,
-        timeout=timeout)
 
     if services is None:
         discoverer.discover_services()
