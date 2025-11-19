@@ -294,16 +294,6 @@ class TablesFile(Element):
             for schema in self.tableset.schemas:
                 yield from schema.tables
 
-    def get_first_table(self):
-        """
-        When you parse table metadata for a single table here is only one table
-        in the file, and that's all you need.
-        This method returns that first table.
-        """
-        for table in self.iter_tables():
-            return table
-        raise IndexError("No table found in VOSITables file.")
-
     def get_table_by_name(self, name):
         """
         Looks up a table element by the given name.
@@ -357,12 +347,6 @@ class AvailabilityFile(av.Availability):
     name, documented below.
     """
     def parse(self, iterator, config):
-        for start, tag, data, pos in iterator:
-            if start:
-                if tag == 'xml':
-                    pass
-                elif tag == 'availability':
-                    break
 
         super().parse(iterator, config)
 

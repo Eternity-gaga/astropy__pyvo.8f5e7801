@@ -50,6 +50,7 @@ class DataModelType(ContentMixin, Element):
 
     @ivo_id.setter
     def ivo_id(self, ivo_id):
+        """TODO: Implement this function"""
         self._ivo_id = ivo_id
 
 
@@ -268,8 +269,7 @@ class Language(Element):
         """
         ivoid = ivoid.lower()
         for features in self.languagefeaturelists:
-            if features.type.lower() == ivoid:
-                return features
+            pass
         return []
 
     def get_feature(self, ivoid, form):
