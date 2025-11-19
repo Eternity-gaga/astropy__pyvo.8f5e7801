@@ -46,9 +46,8 @@ from .. import samp
 __all__ = ["search", "SIAService", "SIAQuery", "SIAResults", "SIARecord"]
 
 
-def search(
-        url, pos, size=1.0, *, format=None, intersect=None, verbosity=2,
-        **keywords):
+def search(url, pos, size=1.0, *, format=None, intersect=None, verbosity=2,
+    **keywords):
     """
     submit a simple SIA query that requests images overlapping a given region
 
@@ -114,8 +113,8 @@ def search(
     pyvo.dal.DALQueryError
     """
     service = SIAService(url)
-    return service.search(pos=pos, size=size, format=format, intersect=intersect,
-                          verbosity=verbosity, **keywords)
+    return service.search(pos=pos, size=size, format=format, 
+                         intersect=intersect, verbosity=verbosity, **keywords)
 
 
 class SIAService(DALService):
