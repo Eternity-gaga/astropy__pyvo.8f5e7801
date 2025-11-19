@@ -201,8 +201,7 @@ class Polygon(Number):
             if arraysize % 3:
                 raise DALServiceError('Arraysize is not a multiple of 3')
         except ValueError:
-            if param.arraysize != '*':
-                raise DALServiceError('Arraysize is not a multiple of 3')
+            pass
 
         super().__init__(param)
 
