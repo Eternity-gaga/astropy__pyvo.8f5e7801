@@ -176,10 +176,32 @@ class xmlelement(property):
 
 
 def object_attrs(obj):
+    """Return a dictionary of XML attributes for the given object.
+    
+    The attributes are collected from all xmlattribute properties defined
+    on the object's class.
+    
+    Parameters
+    ----------
+    obj : object
+        The object whose attributes should be collected
+        
+    Returns
+    -------
+    dict
+        A dictionary mapping attribute names to their values
+    """
+    attrs = {}
     objtype = type(obj)
-    attrs = {
-        getattr(objtype, name).name: value for name, value in getmembers(obj)
-        if isinstance(getattr(objtype, name, None), xmlattribute)}
+    
+    for name, val in getmembers(objtype):
+        descr = getattr(objtype, name, None)
+        if isinstance(descr, xmlattribute):
+            attr_name = descr.name
+            attr_val = getattr(obj, name)
+            if attr_val is not None:
+                attrs[attr_name] = str(attr_val)
+    
     return attrs
 
 
