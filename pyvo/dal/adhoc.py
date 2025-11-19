@@ -1008,7 +1008,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         if len(range) != 4:
             raise ValueError(
                 "Range must be a sequence with exactly four values")
-        self['POS'] = PosQueryParam().get_dal_format(range)
         setattr(self, '_range', range)
         del self.circle
         del self.polygon
