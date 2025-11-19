@@ -571,6 +571,7 @@ class TableAccess(TAPCapRestriction):
 
     @uploadlimit.setter
     def uploadlimit(self, uploadlimit, cls=DataLimits):
+        """Limits on the size of data that can be uploaded."""
         self._uploadlimit = uploadlimit
 
     def parse(self, iterator, config):
