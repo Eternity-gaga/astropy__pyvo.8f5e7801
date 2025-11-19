@@ -188,6 +188,205 @@ class ImageDiscoverer:
     # a radius as a float in degrees
     radius = None
 
+    def _log(self, message: str) -> None:
+        """logs message.
+
+        This will also do whatever _info does.
+        """
+        self.log_messages.append(message)
+        self._info(message)
+
+    def _info(self, message: str) -> None:
+        """sends message to our watcher (if there is any)
+        """
+        if self.watcher is not None:
+            self.watcher(self, message)
+
+    def _add_records(self,
+            recgen: Generator[ImageFound, None, None]) -> int:
+        """adds records from regen to the global results.
+
+        This will skip datasets the access urls of which we have already seen
+        and will return the number of datasets actually added.
+        """
+        n_added = 0
+
+        for obscore_record in recgen:
+            if obscore_record.access_url in self.known_access_urls:
+                continue
+            self.known_access_urls.add(obscore_record.access_url)
+            self.results.append(obscore_record)
+            n_added += 1
+
+        return n_added
+
+    def _discover_obscore_services(self, *constraints):
+        # For obscore, we currently have a defunct discovery pattern
+        # ("obscore" in the Datamodel constraint).  There is obscore-new,
+        # which fixes the problem, but until that's adopted by all the
+        # obscore services, we have to try both and the pick the
+        # more suitable version.
+        # Once we move obscore-new to obscore, remove this function
+        # and put
+        # self.obscore_recs = [Queriable(r) for r in registry.search(
+        #   registry.Datamodel("obscore"), *constraints)]
+        # back into discover_services.
+        obscore_services = registry.search(
+            registry.Datamodel("obscore_new"), *constraints)
+        tap_services_with_obscore = registry.search(
+            registry.Datamodel("obscore"), *constraints)
+
+        new_style_access_urls = set()
+        for rec in obscore_services:
+            new_style_access_urls |= set(
+                i.access_url for i in rec.list_interfaces("tap"))
+
+        for tap_rec in tap_services_with_obscore:
+            access_urls = set(
+                i.baseurl for i in rec.list_services("tap"))
+            if new_style_access_urls.isdisjoint(access_urls):
+                obscore_services.append(obscore_services)
+
+        return [Queriable(r) for r in obscore_services]
+
+    def _query_one_sia1(self, rec: Queriable):
+        """runs our query against a SIA1 capability of rec.
+
+        Since SIA1 cannot do spectral and temporal constraints itself,
+        we do them client-side provided sufficient metadata is present.
+        If metadata is missing, we keep or discard accoding to
+        self.inclusive.
+        """
+        def non_spatial_filter(sia1_rec):
+            if self.spectrum and not self.inclusive and (
+                    sia1_rec.bandpass_hilimit is not None
+                    and sia1_rec.bandpass_lolimit is not None):
+                if not (sia1_rec.bandpass_lolimit
+                        <= self.spectrum*u.m
+                        <= sia1_rec.bandpass_hilimit):
+                    return False
+
+            # Regrettably, the exposure time is not part of SIA1 standard
+            # metadata.  We fudge things a bit; this should not
+            # increase false positives very badly.
+            if (self.time_min is not None or self.time_max is not None) \
+                    and not self.inclusive and sia1_rec.dateobs:
+                if not (self.time_min-0.1
+                        < sia1_rec.dateobs.mjd
+                        < self.time_max+0.1):
+                    return False
+            return True
+
+        self._info("Querying SIA1 {}...".format(rec.title))
+        svc = rec.res_rec.get_service("sia", session=self.session, lax=True)
+        n_found = self._add_records(
+            ImageFound.from_sia1_recs(
+                rec.ivoid,
+                svc.search(
+                    pos=self.center, size=self.radius, intersect='overlaps'),
+                non_spatial_filter))
+        self._log(f"SIA1 {rec.title} {n_found} records")
+
+    def set_services(self,
+            registry_results: registry.RegistryResults,
+            purge_redundant: bool = True) -> None:
+        """as an alternative to discover_services, this sets the services
+        to be queried to the result of a custom registry query.
+
+        This will pick the "most capabable" interface from each record
+        and ignore records without image discovery capabilities.
+
+        If you set purge_redundant to false, this will not attempt
+        to eliminate services that are alternative interfaces to services
+        that are already called.  There are very few situations in which
+        you would want to do that, mostly related to debugging.
+        """
+        with self._service_list_lock:
+            for rsc in registry_results:
+                if "tap" in rsc.access_modes():
+                    # TODO: we ought to ensure there's an obscore
+                    # table on this; but by the time this sees users,
+                    # I hope to have fixed obscore discovery.
+                    self.obscore_recs.append(Queriable(rsc))
+                elif "sia2" in rsc.access_modes():
+                    self.sia2_recs.append(Queriable(rsc))
+                elif "sia" in rsc.access_modes():
+                    self.sia1_recs.append(Queriable(rsc))
+                # else ignore this record
+
+            if purge_redundant:
+                self._purge_redundant_services()
+
+    def _query_sia2(self):
+        """runs the SIA2 part of our discovery.
+        """
+        while self.sia2_recs:
+            rec = self.sia2_recs.pop()
+            try:
+                self._query_one_sia2(rec)
+            except Exception as msg:
+                self._log(f"SIA2 {rec.ivoid} skipped: {msg}")
+                self.failed_services += 1
+            self.already_queried += 1
+
+    def _query_one_sia2(self, rec: Queriable):
+        """runs our query against a SIA2 capability of rec.
+        """
+        self._info("Querying SIA2 {}...".format(rec.title))
+
+        svc = rec.res_rec.get_service("sia2", session=self.session, lax=True)
+        constraints = {}
+        if self.center is not None:
+            constraints["pos"] = self.center+(self.radius,)
+        if self.spectrum is not None:
+            constraints["band"] = self.spectrum
+        if self.time_min is not None or self.time_max is not None:
+            constraints["time"] = (
+                time.Time(self.time_min, format="mjd"),
+                time.Time(self.time_max, format="mjd"))
+
+        n_found = self._add_records(
+            ImageFound.from_obscore_recs(
+                rec.ivoid,
+                svc.search(**constraints)))
+        self._log(f"SIA2 {rec.title}: {n_found} records")
+
+    def reset_services(self):
+        """clears the queues of services to query.
+
+        This is the only supported way to interrupt operations once
+        query_services has been called.
+
+        This will not interrupt the query currently running.  There is
+        currently no way to do that.
+        """
+        with self._service_list_lock:
+            self.sia1_recs, self.sia2_recs, self.obscore_recs = [], [], []
+            self._log("Cancelling queries with {} service(s) queried"
+                .format(self.already_queried))
+
+    def _query_sia1(self):
+        """runs the SIA1 part of our discovery.
+
+        This will be a no-op without a space constraint due to
+        limitations of SIA1.
+        """
+        if self.sia1_recs and self.center is None:
+            self._log("SIA1 service(s) skipped due to missing space"
+                " constraint")
+            return
+
+        # we don't do a for loop here because we want to react to changes
+        # in self.sia1_recs
+        while self.sia1_recs:
+            rec = self.sia1_recs.pop()
+            try:
+                self._query_one_sia1(rec)
+            except Exception as msg:
+                self._log(f"SIA1 {rec.ivoid} skipped: {msg}")
+                self.failed_services += 1
+            self.already_queried += 1
+
     def __init__(self, *,
             space=None, spectrum=None, time=None,
             inclusive=False,
@@ -220,19 +419,39 @@ class ImageDiscoverer:
             # only write to these while holding the lock
             self.sia1_recs, self.sia2_recs, self.obscore_recs = [], [], []
 
-    def _info(self, message: str) -> None:
-        """sends message to our watcher (if there is any)
+    def _query_obscore(self):
+        """runs the Obscore part of our discovery.
         """
-        if self.watcher is not None:
-            self.watcher(self, message)
+        where_parts = ["dataproduct_type='image'"]
+        if self.center is not None:
+            where_parts.append(
+                "(1=contains(point('ICRS', s_ra, s_dec),"
+                " circle('ICRS', {}, {}, {}))".format(
+                    self.center[0], self.center[1], self.radius)
+                + " or 1=intersects(circle({}, {}, {}), s_region))".format(
+                    self.center[0], self.center[1], self.radius))
+        if self.spectrum is not None:
+            where_parts.append(
+                f"(em_min<={self.spectrum} AND em_max>={self.spectrum})")
 
-    def _log(self, message: str) -> None:
-        """logs message.
+        if self.time_min is not None or self.time_max is not None:
+            where_parts.append(
+                "({h1}>={l2} AND {h2}>={l1}"
+                " AND {l1}<={h1} AND {l2}<={h2})".format(
+                    l1="t_min", h1="t_max",
+                    l2=self.time_min, h2=self.time_max))
 
-        This will also do whatever _info does.
-        """
-        self.log_messages.append(message)
-        self._info(message)
+        where_clause = "WHERE "+(" AND ".join(where_parts))
+
+        while self.obscore_recs:
+            rec = self.obscore_recs.pop()
+            try:
+                self._query_one_obscore(rec, where_clause)
+            except Exception as msg:
+                self._log("Obscore {} skipped: {}".format(
+                    rec.res_rec['ivoid'], msg))
+                self.failed_services += 1
+            self.already_queried += 1
 
     def _purge_redundant_services(self):
         """removes services querying data already covered by more capable
@@ -277,34 +496,41 @@ class ImageDiscoverer:
         self.sia2_recs = _clean_for(self.sia2_recs, collections_to_remove)
         self.obscore_recs = _clean_for(self.obscore_recs, collections_to_remove)
 
-    def _discover_obscore_services(self, *constraints):
-        # For obscore, we currently have a defunct discovery pattern
-        # ("obscore" in the Datamodel constraint).  There is obscore-new,
-        # which fixes the problem, but until that's adopted by all the
-        # obscore services, we have to try both and the pick the
-        # more suitable version.
-        # Once we move obscore-new to obscore, remove this function
-        # and put
-        # self.obscore_recs = [Queriable(r) for r in registry.search(
-        #   registry.Datamodel("obscore"), *constraints)]
-        # back into discover_services.
-        obscore_services = registry.search(
-            registry.Datamodel("obscore_new"), *constraints)
-        tap_services_with_obscore = registry.search(
-            registry.Datamodel("obscore"), *constraints)
+    def get_query_stats(self):
+        """returns a tuple of n(total to query), n(already queried)
+        """
+        total_to_query = len(self.obscore_recs)\
+            + len(self.sia1_recs)\
+            + len(self.sia2_recs)
+        return total_to_query, self.already_queried, self.failed_services
 
-        new_style_access_urls = set()
-        for rec in obscore_services:
-            new_style_access_urls |= set(
-                i.access_url for i in rec.list_interfaces("tap"))
+    def query_services(self):
+        """queries the discovered image services according to our
+        constraints.
 
-        for tap_rec in tap_services_with_obscore:
-            access_urls = set(
-                i.baseurl for i in rec.list_services("tap"))
-            if new_style_access_urls.isdisjoint(access_urls):
-                obscore_services.append(obscore_services)
+        This creates and fills the results and the log_messages attributes.
+        """
+        if (not self.sia1_recs
+                and not self.sia2_recs
+                and not self.obscore_recs):
+            raise dal.DALQueryError("No services to query.  Unless"
+                " you overrode service selection, you will have to"
+                " loosen your constraints.")
+        self._query_obscore()
+        self._query_sia2()
+        self._query_sia1()
 
-        return [Queriable(r) for r in obscore_services]
+    def _query_one_obscore(self, rec: Queriable, where_clause: str):
+        """runs our query against a Obscore capability of rec.
+        """
+        self._info("Querying Obscore {}...".format(rec.title))
+        svc = rec.res_rec.get_service("tap", session=self.session, lax=True)
+
+        n_found = self._add_records(
+            ImageFound.from_obscore_recs(
+                rec.ivoid,
+                svc.run_sync("select * from ivoa.obscore "+where_clause)))
+        self._log(f"Obscore {rec.title}: {n_found} records")
 
     def discover_services(self):
         """fills the X_recs attributes with resources declaring coverage
@@ -345,232 +571,6 @@ class ImageDiscoverer:
                 len(self.obscore_recs)))
 
             self._purge_redundant_services()
-
-    def set_services(self,
-            registry_results: registry.RegistryResults,
-            purge_redundant: bool = True) -> None:
-        """as an alternative to discover_services, this sets the services
-        to be queried to the result of a custom registry query.
-
-        This will pick the "most capabable" interface from each record
-        and ignore records without image discovery capabilities.
-
-        If you set purge_redundant to false, this will not attempt
-        to eliminate services that are alternative interfaces to services
-        that are already called.  There are very few situations in which
-        you would want to do that, mostly related to debugging.
-        """
-        with self._service_list_lock:
-            for rsc in registry_results:
-                if "tap" in rsc.access_modes():
-                    # TODO: we ought to ensure there's an obscore
-                    # table on this; but by the time this sees users,
-                    # I hope to have fixed obscore discovery.
-                    self.obscore_recs.append(Queriable(rsc))
-                elif "sia2" in rsc.access_modes():
-                    self.sia2_recs.append(Queriable(rsc))
-                elif "sia" in rsc.access_modes():
-                    self.sia1_recs.append(Queriable(rsc))
-                # else ignore this record
-
-            if purge_redundant:
-                self._purge_redundant_services()
-
-    def reset_services(self):
-        """clears the queues of services to query.
-
-        This is the only supported way to interrupt operations once
-        query_services has been called.
-
-        This will not interrupt the query currently running.  There is
-        currently no way to do that.
-        """
-        with self._service_list_lock:
-            self.sia1_recs, self.sia2_recs, self.obscore_recs = [], [], []
-            self._log("Cancelling queries with {} service(s) queried"
-                .format(self.already_queried))
-
-    def _add_records(self,
-            recgen: Generator[ImageFound, None, None]) -> int:
-        """adds records from regen to the global results.
-
-        This will skip datasets the access urls of which we have already seen
-        and will return the number of datasets actually added.
-        """
-        n_added = 0
-
-        for obscore_record in recgen:
-            if obscore_record.access_url in self.known_access_urls:
-                continue
-            self.known_access_urls.add(obscore_record.access_url)
-            self.results.append(obscore_record)
-            n_added += 1
-
-        return n_added
-
-    def _query_one_sia1(self, rec: Queriable):
-        """runs our query against a SIA1 capability of rec.
-
-        Since SIA1 cannot do spectral and temporal constraints itself,
-        we do them client-side provided sufficient metadata is present.
-        If metadata is missing, we keep or discard accoding to
-        self.inclusive.
-        """
-        def non_spatial_filter(sia1_rec):
-            if self.spectrum and not self.inclusive and (
-                    sia1_rec.bandpass_hilimit is not None
-                    and sia1_rec.bandpass_lolimit is not None):
-                if not (sia1_rec.bandpass_lolimit
-                        <= self.spectrum*u.m
-                        <= sia1_rec.bandpass_hilimit):
-                    return False
-
-            # Regrettably, the exposure time is not part of SIA1 standard
-            # metadata.  We fudge things a bit; this should not
-            # increase false positives very badly.
-            if (self.time_min is not None or self.time_max is not None) \
-                    and not self.inclusive and sia1_rec.dateobs:
-                if not (self.time_min-0.1
-                        < sia1_rec.dateobs.mjd
-                        < self.time_max+0.1):
-                    return False
-            return True
-
-        self._info("Querying SIA1 {}...".format(rec.title))
-        svc = rec.res_rec.get_service("sia", session=self.session, lax=True)
-        n_found = self._add_records(
-            ImageFound.from_sia1_recs(
-                rec.ivoid,
-                svc.search(
-                    pos=self.center, size=self.radius, intersect='overlaps'),
-                non_spatial_filter))
-        self._log(f"SIA1 {rec.title} {n_found} records")
-
-    def _query_sia1(self):
-        """runs the SIA1 part of our discovery.
-
-        This will be a no-op without a space constraint due to
-        limitations of SIA1.
-        """
-        if self.sia1_recs and self.center is None:
-            self._log("SIA1 service(s) skipped due to missing space"
-                " constraint")
-            return
-
-        # we don't do a for loop here because we want to react to changes
-        # in self.sia1_recs
-        while self.sia1_recs:
-            rec = self.sia1_recs.pop()
-            try:
-                self._query_one_sia1(rec)
-            except Exception as msg:
-                self._log(f"SIA1 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
-
-    def _query_one_sia2(self, rec: Queriable):
-        """runs our query against a SIA2 capability of rec.
-        """
-        self._info("Querying SIA2 {}...".format(rec.title))
-
-        svc = rec.res_rec.get_service("sia2", session=self.session, lax=True)
-        constraints = {}
-        if self.center is not None:
-            constraints["pos"] = self.center+(self.radius,)
-        if self.spectrum is not None:
-            constraints["band"] = self.spectrum
-        if self.time_min is not None or self.time_max is not None:
-            constraints["time"] = (
-                time.Time(self.time_min, format="mjd"),
-                time.Time(self.time_max, format="mjd"))
-
-        n_found = self._add_records(
-            ImageFound.from_obscore_recs(
-                rec.ivoid,
-                svc.search(**constraints)))
-        self._log(f"SIA2 {rec.title}: {n_found} records")
-
-    def _query_sia2(self):
-        """runs the SIA2 part of our discovery.
-        """
-        while self.sia2_recs:
-            rec = self.sia2_recs.pop()
-            try:
-                self._query_one_sia2(rec)
-            except Exception as msg:
-                self._log(f"SIA2 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
-
-    def _query_one_obscore(self, rec: Queriable, where_clause: str):
-        """runs our query against a Obscore capability of rec.
-        """
-        self._info("Querying Obscore {}...".format(rec.title))
-        svc = rec.res_rec.get_service("tap", session=self.session, lax=True)
-
-        n_found = self._add_records(
-            ImageFound.from_obscore_recs(
-                rec.ivoid,
-                svc.run_sync("select * from ivoa.obscore "+where_clause)))
-        self._log(f"Obscore {rec.title}: {n_found} records")
-
-    def _query_obscore(self):
-        """runs the Obscore part of our discovery.
-        """
-        where_parts = ["dataproduct_type='image'"]
-        if self.center is not None:
-            where_parts.append(
-                "(1=contains(point('ICRS', s_ra, s_dec),"
-                " circle('ICRS', {}, {}, {}))".format(
-                    self.center[0], self.center[1], self.radius)
-                + " or 1=intersects(circle({}, {}, {}), s_region))".format(
-                    self.center[0], self.center[1], self.radius))
-        if self.spectrum is not None:
-            where_parts.append(
-                f"(em_min<={self.spectrum} AND em_max>={self.spectrum})")
-
-        if self.time_min is not None or self.time_max is not None:
-            where_parts.append(
-                "({h1}>={l2} AND {h2}>={l1}"
-                " AND {l1}<={h1} AND {l2}<={h2})".format(
-                    l1="t_min", h1="t_max",
-                    l2=self.time_min, h2=self.time_max))
-
-        where_clause = "WHERE "+(" AND ".join(where_parts))
-
-        while self.obscore_recs:
-            rec = self.obscore_recs.pop()
-            try:
-                self._query_one_obscore(rec, where_clause)
-            except Exception as msg:
-                self._log("Obscore {} skipped: {}".format(
-                    rec.res_rec['ivoid'], msg))
-                self.failed_services += 1
-            self.already_queried += 1
-
-    def get_query_stats(self):
-        """returns a tuple of n(total to query), n(already queried)
-        """
-        total_to_query = len(self.obscore_recs)\
-            + len(self.sia1_recs)\
-            + len(self.sia2_recs)
-        return total_to_query, self.already_queried, self.failed_services
-
-    def query_services(self):
-        """queries the discovered image services according to our
-        constraints.
-
-        This creates and fills the results and the log_messages attributes.
-        """
-        if (not self.sia1_recs
-                and not self.sia2_recs
-                and not self.obscore_recs):
-            raise dal.DALQueryError("No services to query.  Unless"
-                " you overrode service selection, you will have to"
-                " loosen your constraints.")
-        self._query_obscore()
-        self._query_sia2()
-        self._query_sia1()
 
 
 def images_globally(
