@@ -1034,7 +1034,6 @@ class Upload:
         # astropy table
         if isinstance(self._content, Table):
             from io import BytesIO
-            fileobj = BytesIO()
 
             self._content.write(output=fileobj, format="votable")
             fileobj.seek(0)
@@ -1042,9 +1041,6 @@ class Upload:
             return fileobj
         elif isinstance(self._content, DALResults):
             from io import BytesIO
-            fileobj = BytesIO()
-
-            table = self._content.to_table()
             table.write(output=fileobj, format="votable")
             fileobj.seek(0)
 
