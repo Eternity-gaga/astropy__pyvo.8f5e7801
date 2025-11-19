@@ -104,18 +104,6 @@ class TablesMixin(CapabilityMixin):
     """
     @stream_decode_content
     def _tables(self):
-        try:
-            interfaces = next(
-                _ for _ in self.capabilities if _.standardid.startswith(
-                    'ivo://ivoa.net/std/VOSI#tables')
-            ).interfaces
-            accessurls = chain.from_iterable(_.accessurls for _ in interfaces)
-            tables_urls = (_.value for _ in accessurls)
-        except StopIteration:
-            tables_urls = [
-                '{}/tables'.format(self.baseurl),
-                url_sibling(self.baseurl, 'tables')
-            ]
 
         for tables_url in tables_urls:
             try:
