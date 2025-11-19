@@ -354,11 +354,22 @@ class DALResults:
         self._infos = self._findinfos(votable)
 
     def _findresultstable(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
+        """Find the results table in a VOTable response.
+    
+        Parameters
+        ----------
+        votable : astropy.io.votable.tree.VOTableFile
+            The parsed VOTable response
+        
+        Returns
+        -------
+        astropy.io.votable.tree.Table or None
+            The first table found in the results resource, or None if no table exists
+        """
         res = self._findresultsresource(votable)
-        if not res or len(res.tables) < 1:
-            return None
-        return res.tables[0]
+        if res and res.tables:
+            return res.tables[0]
+        return None
 
     def _findresultsresource(self, votable):
         # this can be overridden to specialize for a particular DAL protocol
