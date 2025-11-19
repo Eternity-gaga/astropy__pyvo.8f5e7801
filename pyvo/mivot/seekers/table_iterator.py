@@ -27,26 +27,6 @@ class TableIterator:
         # not used yet
         self.row_filter = None
 
-    def get_next_row(self):
-        """
-        Return the next Numpy row or None.
-        The end of table exception usually returned by Numpy is trapped.
-        """
-        # The iterator is set at the first iteration
-        if self.iter is None:
-            self.iter = iter(self.data_table)
-        try:
-            while True:
-                row = next(self.iter)
-                if row is not None:
-                    if self.row_filter is None or self.row_filter.row_match(row):
-                        self.last_row = row
-                        return row
-                else:
-                    return None
-        except StopIteration:
-            return None
-
     def rewind(self):
         """
         Set the pointer on the table-top, destroys the iterator actually.
