@@ -129,11 +129,6 @@ class XMLViewer:
         MivotElementNotFound
             If dmrole is not found.
         """
-        collections = XPath.select_elements_by_atttribute(
-            self._xml_view,
-            "COLLECTION",
-            "dmrole",
-            dmrole)
 
         if len(collections) == 0:
             raise MivotError(
