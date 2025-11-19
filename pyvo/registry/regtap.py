@@ -361,8 +361,14 @@ class _BrowserService:
         return f"BrowserService(baseurl : '{self.baseurl}', description : '{self.capability_description}')"
 
     def search(self):
+        """Open a web browser to access this browser-based service.
+    
+        This method will open the system's default web browser to the service's
+        access URL. No results are returned since this is an interactive browser
+        session.
+        """
         import webbrowser
-        webbrowser.open(self.baseurl, 2)
+        webbrowser.open(self.baseurl)
 
 
 class Interface:
