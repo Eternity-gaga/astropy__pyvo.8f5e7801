@@ -117,6 +117,8 @@ class TablesMixin(CapabilityMixin):
                 url_sibling(self.baseurl, 'tables')
             ]
 
+        return response.raw
+
         for tables_url in tables_urls:
             try:
                 response = self._session.get(tables_url, stream=True)
@@ -126,8 +128,6 @@ class TablesMixin(CapabilityMixin):
                 continue
         else:
             raise DALServiceError("No working tables endpoint provided")
-
-        return response.raw
 
     @lazyproperty
     def tables(self):
