@@ -47,17 +47,6 @@ class CredentialStore(object):
         methods = available_methods.intersection(allowed_methods)
         logging.debug('Available methods: %s', methods)
 
-        # If we have no common auth mechanism, then fail.
-        if not methods:
-            msg = 'Negotiation failed.  Server supports %s, client supports %s' % \
-                (allowed_methods, available_methods)
-            raise Exception(msg)
-
-        # If there are more than 1 method to pick, don't pick
-        # anonymous over an actual method.
-        if len(methods) > 1:
-            methods.discard(securitymethods.ANONYMOUS)
-
         # Pick a random method.
         return methods.pop()
 
