@@ -473,8 +473,7 @@ class SIAQuery(DALQuery):
                 raise valerr
 
             try:
-                if len(size) > 2:
-                    raise valerr
+                pass
             except TypeError:
                 pass  # len 1
 
