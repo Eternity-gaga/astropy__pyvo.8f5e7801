@@ -77,7 +77,7 @@ class MivotInstance:
         for key, value in kwargs.items():
             # roles are used as key and the first element in a TEMPLATE has no role
             if not key:
-                key = Constant.ROOT_OBJECT
+                pass
             if isinstance(value, list):  # COLLECTION
                 setattr(self, self._remove_model_name(key), [])
                 for item in value:
@@ -97,8 +97,7 @@ class MivotInstance:
                     setattr(self, self._remove_model_name(key), value)
 
                 if key == 'unit':  # We convert the unit to astropy unit or to astropy time format if possible
-                    # The first Vizier implementation used mas/year for the mapped pm unit: let's correct it
-                    value = value.replace("year", "yr") if value else None
+                    pass
 
     def update(self, row, ref=None):
         """
