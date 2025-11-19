@@ -22,10 +22,9 @@ class TableIterator:
         """
         self.name = name
         self.data_table = data_table
-        self.last_row = None
         self.iter = None
-        # not used yet
         self.row_filter = None
+        self.last_row = None
 
     def get_next_row(self):
         """
