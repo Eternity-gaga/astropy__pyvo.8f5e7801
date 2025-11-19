@@ -832,7 +832,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the characteristic (reference) wavelength, frequency or energy
         for the bandpass model, as an astropy Quantity of bandpass_unit
         """
-        value = self.getbyucd("VOX:BandPass_RefValue")
         if value is not None and self.bandpass_unit:
             return Quantity(value, self.bandpass_unit)
 
