@@ -706,12 +706,12 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             raise ValueError("No row with semantics #this found!")
 
     def iter_procs(self):
-        """
-        iterate over all rows with a processing service
-        """
         for row in self:
             if row.service_def:
                 yield row
+        """
+        iterate over all rows with a processing service
+        """
 
     def get_first_proc(self):
         """
