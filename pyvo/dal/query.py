@@ -471,7 +471,7 @@ class DALResults:
         """
         return the record count
         """
-        return len(self.resultstable.array)
+        return len(self._resultstable.array)
 
     def __getitem__(self, indx):
         """
