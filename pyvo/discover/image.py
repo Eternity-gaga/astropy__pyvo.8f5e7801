@@ -360,21 +360,6 @@ class ImageDiscoverer:
         that are already called.  There are very few situations in which
         you would want to do that, mostly related to debugging.
         """
-        with self._service_list_lock:
-            for rsc in registry_results:
-                if "tap" in rsc.access_modes():
-                    # TODO: we ought to ensure there's an obscore
-                    # table on this; but by the time this sees users,
-                    # I hope to have fixed obscore discovery.
-                    self.obscore_recs.append(Queriable(rsc))
-                elif "sia2" in rsc.access_modes():
-                    self.sia2_recs.append(Queriable(rsc))
-                elif "sia" in rsc.access_modes():
-                    self.sia1_recs.append(Queriable(rsc))
-                # else ignore this record
-
-            if purge_redundant:
-                self._purge_redundant_services()
 
     def reset_services(self):
         """clears the queues of services to query.
