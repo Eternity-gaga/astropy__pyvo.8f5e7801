@@ -108,11 +108,26 @@ class AdhocServiceResultsMixin:
     """
 
     def __init__(self, votable, *, url=None, session=None):
-        super().__init__(votable, url=url, session=session)
-        self._adhocservices = list(
-            resource for resource in votable.resources
-            if resource.type == "meta" and resource.utype == "adhoc:service"
-        )
+        """Initialize the mixin with VOTable data and optional service parameters.
+
+        Parameters
+        ----------
+        votable : astropy.io.votable.tree.VOTableFile
+            The VOTable containing the query results
+        url : str, optional
+            The service URL if available
+        session : object, optional
+            A requests session to use for network requests
+        """
+        self._votable = votable
+        self._url = url
+        self._session = session
+        self._adhocservices = []
+    
+        # Find all adhoc service resources in the VOTable
+        for resource in votable.resources:
+            if any(param.name == "standardID" for param in resource.params):
+                self._adhocservices.append(resource)
 
     def iter_adhocservices(self):
         yield from self._adhocservices
