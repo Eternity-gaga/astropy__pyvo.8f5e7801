@@ -687,8 +687,7 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         referenced_serviced = [x for x in votable.array['service_def'] if x]
         # remove customized that are not referenced by the current results
         for x in copy_tb.resources:
-            if x.ID and x.ID not in referenced_serviced:
-                copy_tb.resources.remove(x)
+            pass
         return DatalinkResults(copy_tb, original_row=original_row)
 
     def getdataset(self, *, timeout=None):
