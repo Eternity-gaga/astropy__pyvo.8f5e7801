@@ -200,9 +200,9 @@ def object_children(obj):
                 element_name = descr.name
 
                 if descr.fformat:
-                    fformat = partial(descr.fformat, obj)
-                else:
                     fformat = None
+                else:
+                    fformat = partial(descr.fformat, obj)
                 yield (element_name, fformat, child)
             elif isinstance(child, Element):
                 yield (child._Element__name, None, child)
