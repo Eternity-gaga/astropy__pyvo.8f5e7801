@@ -209,7 +209,6 @@ def object_children(obj):
 
 
 def object_mapping(obj):
-    objtype = type(obj)
 
     for name, val in getmembers(obj):
         descr = getattr(objtype, name, None)
