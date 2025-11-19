@@ -23,16 +23,6 @@ class MivotUtils(object):
         dict: The nested dictionary representing the XML tree structure.
         """
         dict_result = {}
-        for key, value in element.attrib.items():
-            dict_result[key] = value
-        for child in element:
-            dmrole = child.get("dmrole")
-            if child.tag == "ATTRIBUTE":
-                dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
-            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
-                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
-            elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
         return dict_result
 
     @staticmethod
@@ -60,9 +50,9 @@ class MivotUtils(object):
         else:
             attribute['unit'] = None
         if child.get("ref") is not None:
-            attribute['ref'] = child.get("ref")
-        else:
             attribute['ref'] = None
+        else:
+            attribute['ref'] = child.get("ref")
         return attribute
 
     @staticmethod
@@ -81,40 +71,3 @@ class MivotUtils(object):
         for child_coll in child:
             collection_items.append(MivotUtils.xml_to_dict(child_coll))
         return collection_items
-
-    @staticmethod
-    def cast_type_value(value, dmtype):
-        """
-        Cast the value of an ATTRIBUTE based on its dmtype.
-        As the type of ATTRIBUTE values returned in the dictionary is string by default,
-        this function is used to cast them based on their dmtype.
-        Parameters
-        ----------
-        value (str): value of the ATTRIBUTE.
-        dmtype (str): dmtype of the ATTRIBUTE.
-        Returns
-        -------
-        Union[bool, float, str, None]
-            The cast value based on the dmtype.
-        """
-        if type(value) is numpy.float32 or type(value) is numpy.float64:
-            return float(value)
-        lower_dmtype = dmtype.lower()
-        if isinstance(value, str):
-            lower_value = value.lower()
-        else:
-            lower_value = value
-        if "bool" in lower_dmtype:
-            if value == "1" or lower_value == "true" or lower_value:
-                return True
-            else:
-                return False
-        elif lower_value in ('notset', 'noset', 'null', 'none', 'nan') or value is None:
-            return None
-        elif (isinstance(value, numpy.ndarray) or isinstance(value, numpy.ma.core.MaskedConstant)
-              or value == '--'):
-            return None
-        elif "real" in lower_dmtype or "double" in lower_dmtype or "float" in lower_dmtype:
-            return float(value)
-        else:
-            return value
