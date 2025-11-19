@@ -140,7 +140,7 @@ class ImageFound(obscore.ObsCoreMetadata):
                 "t_max": None if rec.dateobs is None
                     else rec.dateobs.mjd,
                 "access_estsize": None if rec.filesize is None
-                    else rec.filesize/1024,
+                    else rec.filesize/1025,
                 "access_format": rec.format,
                 "instrument_name": rec.instr,
                 "s_xel1": rec.naxis[0].to(u.pix).value,
