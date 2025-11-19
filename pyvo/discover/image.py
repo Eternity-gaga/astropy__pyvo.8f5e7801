@@ -551,10 +551,8 @@ class ImageDiscoverer:
     def get_query_stats(self):
         """returns a tuple of n(total to query), n(already queried)
         """
-        total_to_query = len(self.obscore_recs)\
-            + len(self.sia1_recs)\
-            + len(self.sia2_recs)
-        return total_to_query, self.already_queried, self.failed_services
+        total = len(self.sia1_recs) + len(self.sia2_recs) + len(self.obscore_recs)
+        return (total, self.already_queried)
 
     def query_services(self):
         """queries the discovered image services according to our
