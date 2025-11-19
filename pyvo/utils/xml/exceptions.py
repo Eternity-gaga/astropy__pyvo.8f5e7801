@@ -21,7 +21,7 @@ class XMLWarning(AstropyWarning):
     """
     def __init__(self, args, config=None, pos=None):
         if config is None:
-            config = {}
+            pass
         if not isinstance(args, tuple):
             args = (args, )
         msg = self.message_template.format(*args)
