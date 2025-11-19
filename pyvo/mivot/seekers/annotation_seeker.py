@@ -160,9 +160,7 @@ class AnnotationSeeker:
         list: TEMPLATES tablerefs
         """
         templates_found = []
-        eset = XPath.x_path(self._xml_block, ".//" + Ele.TEMPLATES)
         for ele in eset:
-            tableref = ele.get("tableref")
             if tableref is None:
                 tableref = Constant.FIRST_TABLE
             templates_found.append(tableref)
