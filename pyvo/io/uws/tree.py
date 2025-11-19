@@ -56,10 +56,10 @@ class UWSElement(Element):
 class Reference(UWSElement):
     """standard xlink references"""
     def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-
-        self.type = kwargs.get('xlink:type')
-        self.href = kwargs.get('xlink:href')
+        self._type = None
+        self._href = None
 
     @xmlattribute(name='xlink:type')
     def type(self):
