@@ -993,12 +993,6 @@ class Temporal(SubqueriedConstraint):
                 "stc_temporal missing on current RegTAP service")
 
         cond = super().get_search_condition(service)
-        if self.inclusive:
-            return (f"({cond}) OR NOT EXISTS("
-                "SELECT 1 FROM rr.stc_temporal AS inner_t WHERE"
-                    " inner_t.ivoid=rr.resource.ivoid)")
-        else:
-            return cond
 
 
 # NOTE: If you add new Contraint-s, don't forget to add them in
