@@ -426,22 +426,28 @@ class SIAQuery(DALQuery):
 
     @pos.setter
     def pos(self, pos):
-        setattr(self, "_pos", pos)
+        """
+        Set the position of the center of the rectangular search region.
 
-        if not isinstance(pos, SkyCoord):
+        Parameters
+        ----------
+        pos : `~astropy.coordinates.SkyCoord` class or sequence of two floats
+            the position of the center of the rectangular search region.
+            assuming icrs decimal degrees if unit is not specified.
+        """
+        if isinstance(pos, SkyCoord):
+            coord = pos
+        else:
             try:
-                ra, dec = pos
-            except (TypeError, ValueError):
+                # Assume ICRS frame and degrees if not specified
+                coord = SkyCoord(pos[0], pos[1], unit='deg', frame='icrs')
+            except (TypeError, IndexError, ValueError) as e:
                 raise ValueError(
-                    'Pos must be a sequence with exactly two values, '
-                    'expressing ra and dec in icrs degrees'
-                )
+                    'pos must be either a SkyCoord instance or a sequence of '
+                    'two numbers representing RA and Dec in degrees') from e
 
-            # assume degrees
-            pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
-
-        self["POS"] = "{ra},{dec}".format(
-            ra=pos.icrs.ra.deg, dec=pos.icrs.dec.deg)
+        setattr(self, "_pos", coord)
+        self["POS"] = f"{coord.ra.deg},{coord.dec.deg}"
 
     @pos.deleter
     def pos(self):
