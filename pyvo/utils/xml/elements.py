@@ -295,17 +295,6 @@ class Element:
     calling ``super().__init__``.
     """
 
-    def __init__(self, config=None, pos=None, _name='', _ns='', **kwargs):
-        if config is None:
-            config = {}
-        self._config = config
-        self._pos = pos
-
-        self.__name = _name
-        self.__ns = _ns
-
-        self._tag_mapping = {}
-
     def _add_unknown_tag(self, iterator, tag, data, config, pos):
         if tag != 'xml':
             warn_or_raise(
@@ -316,33 +305,6 @@ class Element:
 
     def _ignore_add(self, iterator, tag, data, config, pos):
         pass
-
-    def parse(self, iterator, config):
-        """
-        For internal use. Parse the XML content of the children of the element.
-        Override this method and do after-parse checks after calling
-        ``super().parse``, if you need to.
-
-        Parameters
-        ----------
-        iterator : xml iterator
-            An iterator over XML elements as returned by
-            `~astropy.utils.xml.iterparser.get_xml_iterator`.
-        config : dict
-            The configuration dictionary that affects how certain
-            elements are read.
-        """
-        tag_mapping = dict(object_mapping(self))
-
-        for start, tag, data, pos in iterator:
-            if start:
-                tag_mapping.get(tag, self._add_unknown_tag)(
-                    iterator, tag, data, config, pos)
-            else:
-                if tag == self._Element__name:
-                    self._end_tag(tag, data, pos)
-                    break
-        return self
 
     def to_xml(self, w, **kwargs):
         if self._Element__ns:
