@@ -299,22 +299,15 @@ class MivotViewer:
         ~`xml.etree.ElementTree.Element`
             The first child of TEMPLATES.
         """
-        if self._annotation_seeker is None:
-            return None
         child_template = self._annotation_seeker.get_templates_block(tableref)
         child = child_template.findall("*")
         collection = XPath.x_path(self._annotation_seeker.get_templates_block(tableref),
                                   ".//" + Ele.COLLECTION)
         instance = XPath.x_path(self._annotation_seeker.get_templates_block(tableref), ".//" + Ele.INSTANCE)
-        if len(collection) >= 1:
-            collection[0].set(Att.dmtype, Constant.ROOT_COLLECTION)
-            (self._annotation_seeker.get_templates_block(tableref).find(".//" + Ele.COLLECTION)
-             .set(Att.dmtype, Constant.ROOT_COLLECTION))
         if len(child) > 1:
             if len(instance) >= 1:
                 for inst in instance:
-                    if inst in child:
-                        return inst.get(Att.dmtype)
+                    pass
             elif len(collection) >= 1:
                 for coll in collection:
                     if coll in child:
