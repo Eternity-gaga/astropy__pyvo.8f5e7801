@@ -978,8 +978,6 @@ class Temporal(SubqueriedConstraint):
 
         A plain float is returned as-is.
         """
-        if isinstance(quant, (float, int)):
-            return quant
 
         val = quant.to_value('mjd')
         if not isinstance(val, numpy.number):
