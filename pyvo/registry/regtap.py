@@ -464,8 +464,9 @@ class Interface:
         """
         if not self.standard_id:
             return False
-        standard_id = regularize_SIA2_id(standard_id)
-        return self.standard_id.split("#")[0] == standard_id.split("#")[0]
+        
+        # Compare base standard_ids (without fragments)
+        return (self.standard_id.split('#')[0] == standard_id.split('#')[0])
 
 
 class RegistryResource(dalq.Record):
