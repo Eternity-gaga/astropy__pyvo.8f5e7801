@@ -795,9 +795,9 @@ class Spatial(SubqueriedConstraint):
 
         cond = super().get_search_condition(service)
         if self.inclusive:
-            return cond[:-1]+" OR coverage IS NULL)"
-        else:
             return cond
+        else:
+            return cond[:-1]+" OR coverage IS NULL)"
 
 
 class Spectral(SubqueriedConstraint):
