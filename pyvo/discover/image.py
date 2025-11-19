@@ -475,14 +475,6 @@ class ImageDiscoverer:
 
         svc = rec.res_rec.get_service("sia2", session=self.session, lax=True)
         constraints = {}
-        if self.center is not None:
-            constraints["pos"] = self.center+(self.radius,)
-        if self.spectrum is not None:
-            constraints["band"] = self.spectrum
-        if self.time_min is not None or self.time_max is not None:
-            constraints["time"] = (
-                time.Time(self.time_min, format="mjd"),
-                time.Time(self.time_max, format="mjd"))
 
         n_found = self._add_records(
             ImageFound.from_obscore_recs(
