@@ -606,12 +606,16 @@ class TableParam(BaseParam):
 
     @datatype.adder
     def datatype(self, iterator, tag, data, config, pos):
-        datatype = TableDataType(config, pos, 'dataType', **data)
+        """Parse and set the data type for this table parameter"""
+        # Create the appropriate data type object based on xsi:type
+        datatype = TableDataType.create_subclass(
+            data.get('{http://www.w3.org/2001/XMLSchema-instance}type'),
+            config=config, pos=pos, **data)
+    
+        # Parse the data type element
         datatype.parse(iterator, config)
-
-        if self.datatype:
-            warn_or_raise(
-                W37, args=self._Element__name, config=config, pos=pos)
+    
+        # Set it as this parameter's datatype
         self.datatype = datatype
 
     @xmlelement(name='flag')
