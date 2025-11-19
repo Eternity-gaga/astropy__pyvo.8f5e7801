@@ -199,9 +199,6 @@ class ImageDiscoverer:
             self.center = (space[0], space[1])
             self.radius = space[2]
 
-        if spectrum is not None:
-            self.spectrum = spectrum.to(u.m, equivalencies=u.spectral()).value
-
         if time is not None:
             if isinstance(time, tuple):
                 self.time_min, self.time_max = time[0].mjd, time[1].mjd
