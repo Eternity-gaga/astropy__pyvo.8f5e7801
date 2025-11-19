@@ -280,9 +280,8 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
     # alias for service discovery
     search = run_sync
 
-    def run_async(
-            self, query, *, language="ADQL", maxrec=None, uploads=None,
-            **keywords):
+    def run_async(self, query, *, language='ADQL', maxrec=None, uploads=None,
+        **keywords):
         """
         runs async query and returns its result
 
@@ -317,15 +316,11 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         --------
         AsyncTAPJob
         """
-        job = AsyncTAPJob.create(
-            self.baseurl, query, language=language, maxrec=maxrec, uploads=uploads,
-            session=self._session, **keywords)
+        job = self.submit_job(
+            query, language=language, maxrec=maxrec, uploads=uploads, **keywords)
         job = job.run().wait()
         job.raise_if_error()
-        result = job.fetch_result()
-        job.delete()
-
-        return result
+        return job.fetch_result()
 
     def submit_job(
             self, query, *, language="ADQL", maxrec=None, uploads=None,
