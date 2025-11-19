@@ -949,20 +949,34 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
     a class for preparing a query to a SODA Service.
     """
 
-    def __init__(
-            self, baseurl, *, circle=None, range=None, polygon=None, band=None,
-            **kwargs):
-        super().__init__(baseurl, **kwargs)
+    def __init__(self, baseurl, *, circle=None, range=None, polygon=None, band=
+        None, **kwargs):
+        """
+        Initialize a SODA query with spatial and spectral parameters.
 
+        Parameters
+        ----------
+        baseurl : str
+            The base URL for the SODA service
+        circle : `astropy.units.Quantity`, optional
+            A circle region defined by center (lon, lat) and radius
+        range : `astropy.units.Quantity`, optional
+            A rectangular region defined by two longitude and two latitude values
+        polygon : `astropy.units.Quantity`, optional
+            A polygonal region defined by multiple (lon, lat) points
+        band : `astropy.units.Quantity`, optional
+            A spectral range defined by two wavelength or frequency values
+        **kwargs
+            Additional query parameters to pass to the service
+        """
+        super().__init__(baseurl, **kwargs)
+    
         if circle is not None:
             self.circle = circle
-
         if range is not None:
             self.range = range
-
         if polygon is not None:
             self.polygon = polygon
-
         if band is not None:
             self.band = band
 
