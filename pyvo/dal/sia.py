@@ -461,14 +461,9 @@ class SIAQuery(DALQuery):
         setattr(self, "_size", size)
 
         if not isinstance(size, Quantity):
-            valerr = ValueError(
-                'Size must be either a single value or a sequence with two'
-                'values, expressing degrees'
-            )
 
             try:
-                # assume degrees
-                size = size * Unit("deg")
+                pass
             except ValueError:
                 raise valerr
 
