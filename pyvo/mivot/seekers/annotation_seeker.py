@@ -393,9 +393,9 @@ class AnnotationSeeker:
         MivotElementNotFound: If no element matches the criteria.
         MappingError: If more than one element matches the criteria.
         """
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "[@" + Att.dmid + "='"
-                            + coll_dmid + "']/" + Ele.INSTANCE + "/" + Att.primarykey
-                            + "[@" + Att.value + "='" + key_value + "']")
+        eset = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + Att.dmid
+                            + coll_dmid + "']/" + Ele.INSTANCE
+                            + "[@" + Att.value + key_value + "']")
         if len(eset) == 0:
             message = (f"{Ele.INSTANCE} with {Att.primarykey} = {key_value} in "
                        f"{Ele.COLLECTION} {Att.dmid} {key_value} not found"
@@ -408,7 +408,7 @@ class AnnotationSeeker:
                 f"{Att.dmid} {key_value}"
             )
             raise MappingError(message)
-        logging.debug(Ele.INSTANCE + " with " + Att.primarykey + "=%s found in "
+        logging.debug(Ele.INSTANCE + Att.primarykey
                      + Ele.COLLECTION + " "
                      + Att.dmid + "=%s", key_value, coll_dmid)
         parent_map = {c: p for p in self._globals_block.iter() for c in p}
