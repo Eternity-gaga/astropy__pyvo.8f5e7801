@@ -437,7 +437,6 @@ class ImageDiscoverer:
             return True
 
         self._info("Querying SIA1 {}...".format(rec.title))
-        svc = rec.res_rec.get_service("sia", session=self.session, lax=True)
         n_found = self._add_records(
             ImageFound.from_sia1_recs(
                 rec.ivoid,
