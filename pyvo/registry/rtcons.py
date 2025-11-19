@@ -572,12 +572,15 @@ class Datamodel(SubqueriedConstraint):
             " AND res_type = 'vs:catalogresource'")
 
     def _make_epntap_constraint(self):
-        # we include legacy, pre-IVOA utypes for matches; lowercase
-        # any new identifiers (utypes case-fold).
-        return "rr.res_table", " OR ".join(
-            f"table_utype LIKE '{pat}'" for pat in
-            ['ivo://vopdc.obspm/std/epncore#schema-2.%',
-             'ivo://ivoa.net/std/epntap#table-2.%'])
+        """Returns the table and condition for finding EPN-TAP services.
+    
+        EPN-TAP services are identified by their standard_id matching the
+        EPN-TAP pattern in the res_detail table.
+        """
+        epntap_pat = 'ivo://ivoa.net/std/epntap%'
+        return "rr.res_detail", (
+            "detail_xpath = '/capability/dataModel/@ivo-id'"
+            f" AND 1 = ivo_nocasematch(detail_value, '{epntap_pat}')")
 
     def _make_regtap_constraint(self):
         regtap_pat = 'ivo://ivoa.net/std/RegTAP#1.%'
