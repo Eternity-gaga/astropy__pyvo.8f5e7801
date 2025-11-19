@@ -93,7 +93,19 @@ def _get_input_params_from_resource(resource):
 
 
 def _get_params_from_resource(resource):
-    return {_.name: _ for _ in resource.params}
+    """Extract parameters from a VOTable Resource object.
+    
+    Parameters
+    ----------
+    resource : astropy.io.votable.tree.Resource
+        The resource to extract parameters from
+        
+    Returns
+    -------
+    dict
+        A dictionary mapping parameter names to Param objects
+    """
+    return {param.name: param for param in resource.params if isinstance(param, Param)}
 
 
 def _get_accessurl_from_params(params):
