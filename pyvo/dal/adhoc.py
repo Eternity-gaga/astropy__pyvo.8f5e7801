@@ -576,10 +576,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
     a Numpy array.
     """
 
-    def __init__(self, *args, **kwargs):
-        self.original_row = kwargs.pop("original_row", None)
-        super().__init__(*args, **kwargs)
-
     def getrecord(self, index):
         """
         return a representation of a datalink result record that follows
@@ -609,6 +605,46 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         pyvo.dal.Record
         """
         return DatalinkRecord(self, index, session=self._session)
+
+    def iter_procs(self):
+        """
+        iterate over all rows with a processing service
+        """
+        for row in self:
+            if row.service_def:
+                yield row
+
+    def __init__(self, *args, **kwargs):
+        self.original_row = kwargs.pop("original_row", None)
+        super().__init__(*args, **kwargs)
+
+    def get_first_proc(self):
+        """
+        returns the first datalink row with a processing service.
+        """
+        for proc in self.iter_procs():
+            return proc
+        raise IndexError("No processing service found in datalink result")
+
+    def getdataset(self, *, timeout=None):
+        """
+        return the first row with the dataset identified by semantics #this
+
+        Returns
+        -------
+        DatalinkRecord
+            a dictionary-like wrapper containing the result record.
+        """
+        try:
+            return next(self.bysemantics("#this")).getdataset(timeout=timeout)
+        except StopIteration:
+            raise ValueError("No row with semantics #this found!")
+
+    @classmethod
+    def from_result_url(cls, result_url, *, session=None, original_row=None):
+        res = super().from_result_url(result_url, session=session)
+        res.original_row = original_row
+        return res
 
     def bysemantics(self, semantics, *, include_narrower=True):
         """
@@ -690,42 +726,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
             if x.ID and x.ID not in referenced_serviced:
                 copy_tb.resources.remove(x)
         return DatalinkResults(copy_tb, original_row=original_row)
-
-    def getdataset(self, *, timeout=None):
-        """
-        return the first row with the dataset identified by semantics #this
-
-        Returns
-        -------
-        DatalinkRecord
-            a dictionary-like wrapper containing the result record.
-        """
-        try:
-            return next(self.bysemantics("#this")).getdataset(timeout=timeout)
-        except StopIteration:
-            raise ValueError("No row with semantics #this found!")
-
-    def iter_procs(self):
-        """
-        iterate over all rows with a processing service
-        """
-        for row in self:
-            if row.service_def:
-                yield row
-
-    def get_first_proc(self):
-        """
-        returns the first datalink row with a processing service.
-        """
-        for proc in self.iter_procs():
-            return proc
-        raise IndexError("No processing service found in datalink result")
-
-    @classmethod
-    def from_result_url(cls, result_url, *, session=None, original_row=None):
-        res = super().from_result_url(result_url, session=session)
-        res.original_row = original_row
-        return res
 
 
 class SodaRecordMixin:
