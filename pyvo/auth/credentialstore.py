@@ -43,7 +43,6 @@ class CredentialStore(object):
         ------
         Raises an exception if a common method could not be negotiated.
         """
-        available_methods = set(self.credentials.keys())
         methods = available_methods.intersection(allowed_methods)
         logging.debug('Available methods: %s', methods)
 
