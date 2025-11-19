@@ -78,9 +78,6 @@ class ResourceSeeker:
         -------
         dict: dictionary mapping field id to column number: {name: {ID, ref, indx}...}
         """
-        column_index = {}
-        table = self.get_table(table_name)
-        indx = 0
         for field in table.fields:
             field_desc = {}
             if field.ID is not None:
@@ -92,8 +89,11 @@ class ResourceSeeker:
                 field_desc["ID"] = field.name
             column_index[field.name] = field_desc
             indx += 1
+        column_index = {}
+        table = self.get_table(table_name)
 
         return column_index
+        indx = 0
 
     def get_id_unit_mapping(self, table_name):
         """
