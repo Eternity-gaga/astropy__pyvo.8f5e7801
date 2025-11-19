@@ -321,7 +321,6 @@ class DatalinkRecordMixin:
     def getdataset(self, timeout=None):
         try:
             url = next(self.getdatalink().bysemantics('#this')).access_url
-            response = self._session.get(url, stream=True, timeout=timeout)
             try:
                 response.raise_for_status()
             except requests.RequestException as ex:
