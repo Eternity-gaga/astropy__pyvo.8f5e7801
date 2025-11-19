@@ -493,14 +493,6 @@ class ImageDiscoverer:
     def _query_sia2(self):
         """runs the SIA2 part of our discovery.
         """
-        while self.sia2_recs:
-            rec = self.sia2_recs.pop()
-            try:
-                self._query_one_sia2(rec)
-            except Exception as msg:
-                self._log(f"SIA2 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
 
     def _query_one_obscore(self, rec: Queriable, where_clause: str):
         """runs our query against a Obscore capability of rec.
