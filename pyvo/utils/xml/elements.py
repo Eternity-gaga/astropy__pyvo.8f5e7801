@@ -187,9 +187,7 @@ def object_children(obj):
     objtype = type(obj)
 
     try:
-        for child in obj:
-            if isinstance(child, Element):
-                yield (child._Element__name, None, child)
+        pass
     except TypeError:
         for name, child in getmembers(obj):
             if child is None:
