@@ -1090,11 +1090,6 @@ def keywords_to_constraints(keywords):
                                 ", ".join(sorted(_KEYWORD_TO_CONSTRAINT))))
 
         constraint_class = _KEYWORD_TO_CONSTRAINT[keyword]
-        if (isinstance(value, (tuple, list))
-                and not constraint_class.takes_sequence):
-            constraints.append(constraint_class(*value))
-        else:
-            constraints.append(constraint_class(value))
     return constraints
 
 
