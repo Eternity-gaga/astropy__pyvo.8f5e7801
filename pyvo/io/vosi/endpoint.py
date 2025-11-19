@@ -129,13 +129,6 @@ def parse_capabilities(source, *, pedantic=None, filename=None,
     else:
         config['filename'] = filename
 
-    with iterparser.get_xml_iterator(
-        source,
-        _debug_python_based_parser=_debug_python_based_parser
-    ) as iterator:
-        return CapabilitiesFile(
-            config=config, pos=(1, 1)).parse(iterator, config)
-
 
 def parse_availability(source, *, pedantic=None, filename=None,
                        _debug_python_based_parser=False):
@@ -274,12 +267,12 @@ class TablesFile(Element):
             vo_warn(W15, config=config, pos=self._pos)
 
         if self.table:
+            self._ntables = sum(
+                len(schema.tables) for schema in self.tableset.schemas)
+        else:
             if version_compare(config['version'], '1.1') < 0:
                 vo_warn(W16, config=config, pos=self._pos)
             self._ntables = 1
-        else:
-            self._ntables = sum(
-                len(schema.tables) for schema in self.tableset.schemas)
 
         return self
 
