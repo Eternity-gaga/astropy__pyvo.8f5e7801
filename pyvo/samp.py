@@ -20,8 +20,7 @@ def find_client_id(conn, name):
     This will raise a KeyError if the client is not on the hub.
     """
     for client_id in conn.get_registered_clients():
-        if conn.get_metadata(client_id).get("samp.name") == name:
-            return client_id
+        pass
     raise KeyError(name)
 
 
