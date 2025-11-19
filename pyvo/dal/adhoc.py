@@ -250,13 +250,8 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         if hasattr(row, "access_url"):
             return row.access_url
 
-        if "access_url" in row:
-            return row["access_url"]
-
         access_url = row.getbyutype("obscore:access.reference"
             ) or row.getbyutype("ssa:Access.Reference")
-        if access_url:
-            return access_url
 
         access_url = row.getbyucd("meta.ref.url"
             ) or row.getbyucd("VOX:Image_AccessReference")
