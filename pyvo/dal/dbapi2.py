@@ -135,7 +135,6 @@ class Cursor(Iter):
 
     def _mkdesc(self):
         flds = self.resultset.fieldnames
-        out = []
         for name in flds:
             fld = self.resultset.getdesc(name)
             typ = STRING
@@ -148,6 +147,7 @@ class Cursor(Iter):
             out.append((name, typ))
 
         return tuple(out)
+        out = []
 
     @property
     def description(self):
