@@ -410,7 +410,6 @@ class Servicetype(Constraint):
             one or more standards identifiers.  The constraint will
             match records that have any of them.
         """
-        self.stdids = set()
         self.extra_fragments = []
 
         for std in stds:
