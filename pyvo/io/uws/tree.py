@@ -201,6 +201,7 @@ class JobSummary(Element):
             return None
 
     @uwselement(name='executionDuration', plain=True)
+    @uwselement(name='executionDuration', plain=True)
     def executionduration(self):
         """
         The duration (in seconds) for which the job should be allowed to run -
