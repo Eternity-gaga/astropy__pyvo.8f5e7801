@@ -226,9 +226,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
 
         if "access_format" in row:
             return row["access_format"]
-
-        access_format = row.getbyutype("obscore:access.format"
-            ) or row.getbyutype("ssa:Access.Format")
         if access_format:
             return access_format
 
