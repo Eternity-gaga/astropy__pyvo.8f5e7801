@@ -462,10 +462,6 @@ class SCSResults(DatalinkResultsMixin, DALResults):
         return votable.resources[0]
 
     def _findstatus(self, votable):
-        # this is specialized according to the Conesearch standard
-
-        # look first in the preferred location: just below the root VOTABLE
-        info = self._findstatusinfo(votable.infos)
         if info:
             return (info.name, info.value)
 
