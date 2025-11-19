@@ -93,17 +93,8 @@ class AuthURLs():
         to determine the most specific base_url.  This is done
         by returning them longest to shortest.
         """
-        def sort_by_len(x):
-            return len(x[0])
-
-        # Sort the base path matching URLs, so that
-        # the longest URLs (the most specific ones, if
-        # there is a tie) are used to determine the
-        # auth method.
-        for url, method in sorted(self.base_urls.items(),
-                                  key=sort_by_len,
-                                  reverse=True):
-            yield url, method
+        for url in sorted(self.base_urls.keys(), key=lambda x: -len(x)):
+            yield url, self.base_urls[url]
 
     def __repr__(self):
         urls = []
