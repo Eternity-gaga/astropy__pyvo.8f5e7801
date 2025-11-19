@@ -747,7 +747,6 @@ class SSARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         so that it can be used by ``cachedataset()`` via
         ``make_dataset_filename()``.
         """
-        out = self.title
         if isinstance(out, bytes):
             out = out.decode('utf-8')
 
