@@ -347,74 +347,22 @@ class SIAQuery(DALQuery):
     allowing the caller to take greater control of the result processing.
     """
 
-    def __init__(
-            self, baseurl, pos=None, size=None, *, format=None, intersect=None,
-            verbosity=None, session=None, **keywords):
-        """
-        initialize the query object with a baseurl and the given parameters
-
-        Parameters
-        ----------
-        baseurl : str
-            the base URL for the SIA service
-        pos : `~astropy.coordinates.SkyCoord` class or sequence of two floats
-            the position of the center of the rectangular search region.
-            assuming icrs decimal degrees if unit is not specified.
-        size : `~astropy.units.Quantity` class or up to 2 floats.
-            the full rectangular size of the search region along the
-            RA and Dec directions.
-            converted if it's a iterable containing scalars,
-            assuming decimal degrees.
-        size : `~astropy.units.Quantity` class or scalar float
-            the size of the rectangular region around pos.
-            assuming icrs decimal degrees if unit is not specified.
-        format : str
-            the image format(s) of interest.  "all" (server-side default)
-            indicates all available formats; "graphic" indicates
-            graphical images (e.g. jpeg, png, gif; not FITS);
-            "metadata" indicates that no images should be
-            returned--only an empty table with complete metadata;
-            "image/\\*" indicates a particular image format where
-            * can have values like "fits", "jpeg", "png", etc.
-        intersect : str
-            a token indicating how the returned images should
-            intersect with the search region; recognized values include:
-
-            ========= ======================================================
-            COVERS    select images that completely cover the search region
-            ENCLOSED  select images that are complete enclosed by the region
-            OVERLAPS  select any image that overlaps the search region (server-side default)
-            CENTER    select images whose center is within the search region
-            ========= ======================================================
-
-        verbosity : int
-            an integer value that indicates the volume of columns
-            to return in the result table.  0 means the minimum
-            set of columsn, 3 means as many columns as are  available.
-        session : object
-           optional session to use for network requests
-        **keywords :
-            additional parameters can be given via arbitrary
-            case insensitive keyword arguments. Where there is overlap
-            with the parameters set by the other arguments to
-            this function, these keywords will override.
-        """
-        super().__init__(baseurl, session=session, **keywords)
+    def __init__(self, baseurl, pos=None, size=None, *, format=None,
+        intersect=None, verbosity=None, session=None, **keywords):
+        super().__init__(baseurl, session=session)
 
         if pos is not None:
             self.pos = pos
-
         if size is not None:
             self.size = size
-
         if format is not None:
             self.format = format
-
         if intersect is not None:
             self.intersect = intersect
-
         if verbosity is not None:
             self.verbosity = verbosity
+
+        self.update(keywords)
 
     @property
     def pos(self):
@@ -422,31 +370,27 @@ class SIAQuery(DALQuery):
         the position of the center of the rectangular search region as a
         `~astropy.coordinates.SkyCoord` instance.
         """
-        return getattr(self, "_pos", None)
+        return self._pos
 
     @pos.setter
     def pos(self, pos):
-        setattr(self, "_pos", pos)
-
-        if not isinstance(pos, SkyCoord):
+        if isinstance(pos, SkyCoord):
+            self._pos = pos
+        else:
             try:
                 ra, dec = pos
-            except (TypeError, ValueError):
-                raise ValueError(
-                    'Pos must be a sequence with exactly two values, '
-                    'expressing ra and dec in icrs degrees'
-                )
-
-            # assume degrees
-            pos = SkyCoord(ra=ra, dec=dec, unit="deg", frame="icrs")
-
-        self["POS"] = "{ra},{dec}".format(
-            ra=pos.icrs.ra.deg, dec=pos.icrs.dec.deg)
+                self._pos = SkyCoord(ra=ra, dec=dec, unit='deg', frame='icrs')
+            except (TypeError, ValueError) as e:
+                raise ValueError("pos must be a SkyCoord or sequence of two numbers") from e
+        
+        self['POS'] = "{},{}".format(self._pos.ra.deg, self._pos.dec.deg)
 
     @pos.deleter
     def pos(self):
-        delattr(self, "_pos")
-        del self["POS"]
+        if '_pos' in self.__dict__:
+            del self._pos
+        if 'POS' in self:
+            del self['POS']
 
     @property
     def size(self):
@@ -454,40 +398,33 @@ class SIAQuery(DALQuery):
         the size of the rectangular region around pos as a
         `~astropy.units.Quantity` instance.
         """
-        return getattr(self, "_size", None)
+        return self._size
 
     @size.setter
     def size(self, size):
-        setattr(self, "_size", size)
-
-        if not isinstance(size, Quantity):
-            valerr = ValueError(
-                'Size must be either a single value or a sequence with two'
-                'values, expressing degrees'
-            )
-
+        if isinstance(size, Quantity):
+            self._size = size
+        else:
             try:
-                # assume degrees
-                size = size * Unit("deg")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(size) > 2:
-                    raise valerr
-            except TypeError:
-                pass  # len 1
-
-        try:
-            self["SIZE"] = ",".join(
-                str(deg) for deg in size.to(Unit("deg")).value)
-        except TypeError:
-            self["SIZE"] = str(size.to(Unit("deg")).value)
+                if np.size(size) == 1:
+                    self._size = Quantity(size, 'deg')
+                else:
+                    self._size = Quantity(size[:2], 'deg')
+            except (TypeError, ValueError) as e:
+                raise ValueError("size must be a Quantity or sequence of numbers") from e
+        
+        if np.size(self._size) == 1:
+            self['SIZE'] = str(self._size[0].value)
+        else:
+            self['SIZE'] = "{},{}".format(
+                self._size[0].value, self._size[1].value)
 
     @size.deleter
     def size(self):
-        delattr(self, "_size")
-        del self["SIZE"]
+        if '_size' in self.__dict__:
+            del self._size
+        if 'SIZE' in self:
+            del self['SIZE']
 
     @property
     def format(self):
@@ -500,29 +437,19 @@ class SIAQuery(DALQuery):
         "image/\\*" indicates a particular image format where
         * can have values like "fits", "jpeg", "png", etc.
         """
-        return getattr(self, "_format", None)
+        return self._format
 
     @format.setter
     def format(self, format_):
-        setattr(self, "_format", format_)
-
-        if not isinstance(format_, list):
-            format_ = format_.split(',')
-        normalized_formats = []
-        for user_input in format_:
-            if user_input.upper() in ['ALL', 'METADATA', 'GRAPHIC', 'GRAPHIC-ALL']:
-                normalized_formats.append(user_input.upper())
-            elif user_input.split('-')[0].upper() == 'GRAPHIC':
-                normalized_formats.append(user_input.split('-')[0].upper()+"-"+user_input.split('-')[1])
-            else:
-                normalized_formats.append(user_input)
-
-        self["FORMAT"] = ",".join(normalized_formats)
+        self._format = format_
+        self['FORMAT'] = format_
 
     @format.deleter
     def format(self):
-        delattr(self, "_format")
-        del self["FORMAT"]
+        if '_format' in self.__dict__:
+            del self._format
+        if 'FORMAT' in self:
+            del self['FORMAT']
 
     @property
     def intersect(self):
@@ -537,17 +464,21 @@ class SIAQuery(DALQuery):
         CENTER    select images whose center is within the search region
         ========= ======================================================
         """
-        return getattr(self, "_intersect", None)
+        return self._intersect
 
     @intersect.setter
     def intersect(self, intersect):
-        setattr(self, "_intersect", intersect)
-        self["INTERSECT"] = intersect.upper()
+        if intersect.upper() not in ('COVERS', 'ENCLOSED', 'OVERLAPS', 'CENTER'):
+            raise ValueError("intersect must be one of: COVERS, ENCLOSED, OVERLAPS, CENTER")
+        self._intersect = intersect.upper()
+        self['INTERSECT'] = self._intersect
 
     @intersect.deleter
     def intersect(self):
-        delattr(self, "_intersect")
-        del self["INTERSECT"]
+        if '_intersect' in self.__dict__:
+            del self._intersect
+        if 'INTERSECT' in self:
+            del self['INTERSECT']
 
     @property
     def verbosity(self):
@@ -556,17 +487,22 @@ class SIAQuery(DALQuery):
         to return in the result table.  0 means the minimum
         set of columsn, 3 means as many columns as are  available.
         """
-        return getattr(self, "_verbosity", None)
+        return self._verbosity
 
     @verbosity.setter
     def verbosity(self, verbosity):
-        setattr(self, "_verbosity", verbosity)
-        self["VERB"] = verbosity
+        verbosity = int(verbosity)
+        if not 0 <= verbosity <= 3:
+            raise ValueError("verbosity must be between 0 and 3")
+        self._verbosity = verbosity
+        self['VERB'] = verbosity
 
     @verbosity.deleter
     def verbosity(self):
-        delattr(self, "_verbosity")
-        del self["VERB"]
+        if '_verbosity' in self.__dict__:
+            del self._verbosity
+        if 'VERB' in self:
+            del self['VERB']
 
     def execute(self):
         """
@@ -582,7 +518,7 @@ class SIAQuery(DALQuery):
         DALFormatError
            for errors parsing the VOTable response
         """
-        return SIAResults(self.execute_votable(), url=self.queryurl, session=self._session)
+        return SIAResults(self.execute_votable(), session=self._session)
 
 
 class SIAResults(DatalinkResultsMixin, DALResults):
