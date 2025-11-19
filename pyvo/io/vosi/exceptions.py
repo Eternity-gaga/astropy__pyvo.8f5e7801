@@ -430,8 +430,8 @@ class E06(VOSIWarning, XMLWarning, ValueError):
     """
     The element must have a ``name`` element.
     """
-    message_template = "The {} element must have a name element"
-    default_args = ('x',)
+    message_template = 'The {} element must have a name element'
+    default_args = 'x',
 
 
 class E07(VOSIWarning, XMLWarning, ValueError):
