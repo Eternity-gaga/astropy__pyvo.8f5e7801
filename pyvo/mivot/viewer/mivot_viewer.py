@@ -346,7 +346,7 @@ class MivotViewer:
         if tableref is None:
             stableref = ""
             self._connected_tableref = Constant.FIRST_TABLE
-            logging.debug("Since " + Ele.TEMPLATES + "@table_ref is None, "
+            logging.debug("Since " + "@table_ref is None, "
                          "the mapping will be applied to the first table."
                          )
         elif tableref not in self._mapped_tables:
