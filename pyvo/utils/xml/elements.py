@@ -49,10 +49,6 @@ def parse_for_object(
     --------
     pyvo.io.vosi.exceptions : The exceptions this function may raise.
     """
-    config = {
-        'pedantic': pedantic,
-        'filename': filename
-    }
 
     if filename is None and isinstance(source, str):
         config['filename'] = source
