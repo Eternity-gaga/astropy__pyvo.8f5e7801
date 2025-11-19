@@ -944,7 +944,7 @@ class AxisParamMixin():
         return self._pol
 
 
-class SodaQuery(DatalinkQuery, AxisParamMixin):
+class SodaQuery(AxisParamMixin):
     """
     a class for preparing a query to a SODA Service.
     """
