@@ -196,17 +196,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         return examples
 
     @property
-    def examples(self):
-        """
-        returns examples as a list of TAPQuery objects
-        """
-        if self._examples is None:
-            examples_url = '{}/examples'.format(self.baseurl)
-
-            self._examples = self._parse_examples(examples_url)
-        return self._examples
-
-    @property
     def maxrec(self):
         """
         the default output limit.
@@ -221,22 +210,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         except AttributeError:
             pass
         raise DALServiceError("Default limit not exposed by the service")
-
-    @property
-    def hardlimit(self):
-        """
-        the hard output limit.
-
-        Raises
-        ------
-        DALServiceError
-            if the property is not exposed by the service
-        """
-        try:
-            return self.get_tap_capability().outputlimit.hard.content
-        except AttributeError:
-            pass
-        raise DALServiceError("Hard limit not exposed by the service")
 
     @property
     def upload_methods(self):
@@ -514,26 +487,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
         response.raise_for_status()
 
     @prototype_feature('cadc-tb-upload')
-    def remove_table(self, name):
-        """
-        Remove a table from the catalog service (Equivalent to drop command
-        in DB).
-
-        Parameters
-        ----------
-        name: str
-            Name of the table in the TAP service
-        """
-        if not name:
-            raise ValueError(
-                'table name required in : {}'.
-                format(name))
-
-        response = self._session.delete(
-            '{}/tables/{}'.format(self.baseurl, name))
-        response.raise_for_status()
-
-    @prototype_feature('cadc-tb-upload')
     def load_table(self, name, source, *, format='tsv'):
         """
         Loads content to a table
@@ -563,47 +516,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             headers=headers,
             data=source)
         response.raise_for_status()
-
-    @prototype_feature('cadc-tb-upload')
-    def create_index(self, table_name, column_name, *, unique=False):
-        """
-        Creates a table index in the catalog service.
-
-        Parameters
-        ----------
-        table_name: str
-            Name of the table
-        column_name: str
-            Name of the column in the table
-        unique: bool
-            True for unique index, False otherwise
-        """
-        if not table_name or not column_name:
-            raise ValueError(
-                'table and column names are required in index: {}/{}'.
-                format(table_name, column_name))
-
-        result = self._session.post('{}/table-update'.format(self.baseurl),
-                                    data={'table': table_name,
-                                          'index': column_name,
-                                          'unique': 'true' if unique
-                                          else 'false'},
-                                    allow_redirects=False)
-
-        if result.status_code == 303:
-            job_url = result.headers['Location']
-            if not job_url:
-                raise RuntimeError(
-                    'table update job location missing in response')
-            # run the job
-            job = AsyncTAPJob(job_url, session=self._session)
-            job = job.run().wait()
-            job.raise_if_error()
-            # TODO job.delete()
-        else:
-            raise RuntimeError(
-                'BUG: table update expected status 303 received {}'.
-                format(result.status_code))
 
 
 class AsyncTAPJob:
