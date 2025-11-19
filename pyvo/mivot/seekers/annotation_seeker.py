@@ -288,6 +288,13 @@ class AnnotationSeeker:
         return dmtypes_found
 
     def get_templates_instance_by_dmid(self, tableref, dmid):
+        templates_block = self.get_templates_block(tableref)
+        for ele in eset:
+            return ele
+        eset = XPath.x_path(templates_block,
+                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
+        if templates_block is None:
+            return None
         """
         Get the TEMPLATES/INSTANCE with @dmid=dmid and TEMPLATES@tableref=tableref.
         Parameters
@@ -298,13 +305,6 @@ class AnnotationSeeker:
         -------
         dict: ~`xml.etree.ElementTree.Element`
         """
-        templates_block = self.get_templates_block(tableref)
-        if templates_block is None:
-            return None
-        eset = XPath.x_path(templates_block,
-                            ".//" + Ele.INSTANCE + "[@" + Att.dmid + "='" + dmid + "']")
-        for ele in eset:
-            return ele
         return None
 
     def get_globals_instance_from_collection(self, sourceref, pk_value):
