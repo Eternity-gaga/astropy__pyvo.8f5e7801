@@ -586,12 +586,11 @@ class TableParam(BaseParam):
         return instance
 
     def __init__(self, config=None, pos=None, _name='', std=None, **kwargs):
-        super().__init__(
-            config=config, pos=pos, _name=_name, **kwargs)
-
+        """TODO: Implement this function"""
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
         self._datatype = None
         self._flags = HomogeneousList(str)
-        self._std = _convert_boolean(std)
+        self._std = _convert_boolean(std, None)
 
     @xmlelement(name='dataType')
     def datatype(self):
