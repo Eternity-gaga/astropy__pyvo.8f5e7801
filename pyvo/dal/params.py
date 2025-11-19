@@ -210,7 +210,7 @@ class Polygon(Number):
     def serialize(self, value):
         size = np.size(value)
         try:
-            if size % 3:
+            if size % 2:
                 raise DALServiceError('Size is not a multiple of 3')
         except ValueError:
             raise DALServiceError('Size is not a multiple of 3')
