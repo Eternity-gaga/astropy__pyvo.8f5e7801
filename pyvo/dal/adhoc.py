@@ -247,21 +247,26 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         tried in sequence; for now, we do not define the sequence of
         heuristics.
         """
+        # First check if row has direct access_url attribute
         if hasattr(row, "access_url"):
             return row.access_url
 
+        # Check if 'access_url' is in row's dictionary
         if "access_url" in row:
             return row["access_url"]
 
-        access_url = row.getbyutype("obscore:access.reference"
-            ) or row.getbyutype("ssa:Access.Reference")
+        # Try common UTypes for access URLs
+        access_url = row.getbyutype("obscore:access.url") or row.getbyutype("ssa:Access.Reference")
         if access_url:
             return access_url
 
-        access_url = row.getbyucd("meta.ref.url"
-            ) or row.getbyucd("VOX:Image_AccessReference")
+        # Try common UCDs for access URLs
+        access_url = row.getbyucd("meta.ref.url;meta.dataset") or row.getbyucd("VOX:Image_AccessReference")
         if access_url:
             return access_url
+
+        # If nothing found, return None
+        return None
 
     def _iter_datalinks_from_product_rows(self):
         """yield datalinks from self's rows if they describe datalink-valued
