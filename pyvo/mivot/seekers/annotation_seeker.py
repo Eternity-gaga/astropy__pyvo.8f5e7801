@@ -169,6 +169,11 @@ class AnnotationSeeker:
         return templates_found
 
     def get_templates_block(self, tableref):
+        # one table: name forced to DEFAULT or take the first
+        if tableref is None or tableref == Constant.FIRST_TABLE:
+            for _, tmpl in self._templates_blocks.items():
+                return tmpl
+        return self._templates_blocks[tableref]
         """
         Return the TEMPLATES mapping block of the table matching @tableref.
         If tableref is None returns all values of templates_blocks.
@@ -179,11 +184,6 @@ class AnnotationSeeker:
         -------
         dict: TEMPLATES tablerefs and their mapping blocks {'tableref': mapping_block, ...}
         """
-        # one table: name forced to DEFAULT or take the first
-        if tableref is None or tableref == Constant.FIRST_TABLE:
-            for _, tmpl in self._templates_blocks.items():
-                return tmpl
-        return self._templates_blocks[tableref]
 
     """
     INSTANCE
