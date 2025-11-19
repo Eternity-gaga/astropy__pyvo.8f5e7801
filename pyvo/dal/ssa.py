@@ -442,23 +442,6 @@ class SSAQuery(DALQuery):
     def band(self, band):
         setattr(self, "_band", band)
 
-        if not isinstance(band, Quantity):
-            valerr = ValueError(
-                'Band must be a sequence with exactly two values',
-                'expressing a frequency or wavelength range')
-
-            try:
-                # assume meters
-                band = band * Unit("meter")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(band) != 2:
-                    raise valerr
-            except TypeError:
-                raise valerr
-
         # transform to meters
         band = band.to(Unit("m"), equivalencies=spectral_equivalencies())
         # frequency is counter-proportional to wavelength, so we just sort
