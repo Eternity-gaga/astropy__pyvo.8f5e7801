@@ -655,8 +655,152 @@ class DALResults:
         return a cursor that is compliant with the Python Database API's
         ``Cursor`` interface.  See PEP 249 for details.
         """
-        from .dbapi2 import Cursor
         return Cursor(self)
+
+
+    class Cursor:
+        """
+        A cursor implementation compliant with PEP 249 (Python Database API).
+        """
+        def __init__(self, results):
+            self._results = results
+            self._pos = -1
+            self._arraysize = 1
+            self._closed = False
+
+        @property
+        def description(self):
+            """
+            Returns a sequence of 7-item sequences containing:
+            (name, type_code, display_size, internal_size, precision, scale, null_ok)
+            """
+            if self._closed:
+                return None
+            
+            desc = []
+            for field in self._results.fielddescs:
+                desc.append((
+                    field.name,        # name
+                    None,              # type_code (not implemented)
+                    None,              # display_size
+                    None,              # internal_size
+                    None,              # precision
+                    None,              # scale
+                    None               # null_ok
+                ))
+            return tuple(desc)
+
+        @property
+        def rowcount(self):
+            """
+            Returns the number of rows in the result set.
+            """
+            if self._closed:
+                return -1
+            return len(self._results)
+
+        def close(self):
+            """
+            Close the cursor.
+            """
+            self._closed = True
+
+        def execute(self, operation, parameters=None):
+            """
+            Not implemented for DAL results (read-only cursor).
+            Raises NotImplementedError.
+            """
+            raise NotImplementedError("DALResults cursor is read-only")
+
+        def executemany(self, operation, seq_of_parameters):
+            """
+            Not implemented for DAL results (read-only cursor).
+            Raises NotImplementedError.
+            """
+            raise NotImplementedError("DALResults cursor is read-only")
+
+        def fetchone(self):
+            """
+            Fetch the next row of a query result set, returning a single sequence,
+            or None when no more data is available.
+            """
+            if self._closed:
+                return None
+            
+            self._pos += 1
+            try:
+                record = self._results.getrecord(self._pos)
+                return tuple(record.values())
+            except IndexError:
+                return None
+
+        def fetchmany(self, size=None):
+            """
+            Fetch the next set of rows of a query result, returning a sequence of
+            sequences (e.g. a list of tuples). An empty sequence is returned when
+            no more rows are available.
+            """
+            if size is None:
+                size = self._arraysize
+            
+            rows = []
+            for _ in range(size):
+                row = self.fetchone()
+                if row is None:
+                    break
+                rows.append(row)
+            return rows
+
+        def fetchall(self):
+            """
+            Fetch all (remaining) rows of a query result, returning them as a
+            sequence of sequences (e.g. a list of tuples).
+            """
+            rows = []
+            while True:
+                row = self.fetchone()
+                if row is None:
+                    break
+                rows.append(row)
+            return rows
+
+        def setinputsizes(self, sizes):
+            """
+            Not implemented (no-op).
+            """
+            pass
+
+        def setoutputsize(self, size, column=None):
+            """
+            Not implemented (no-op).
+            """
+            pass
+
+        @property
+        def arraysize(self):
+            """
+            The number of rows to fetch at a time with fetchmany().
+            """
+            return self._arraysize
+
+        @arraysize.setter
+        def arraysize(self, value):
+            self._arraysize = value
+
+        def __iter__(self):
+            """
+            Return self to make cursors compatible with the iteration protocol.
+            """
+            return self
+
+        def __next__(self):
+            """
+            Return the next row from the fetchone() method.
+            """
+            row = self.fetchone()
+            if row is None:
+                raise StopIteration()
+            return row
 
 
 class Record(Mapping):
