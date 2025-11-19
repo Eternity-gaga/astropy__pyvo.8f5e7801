@@ -80,11 +80,9 @@ def mime_object_maker(url, mimetype, *, session=None):
     """
     if not mimetype:
         raise ValueError('mimetype required')
-    session = use_session(session)
     msg = Message()
     msg['content-type'] = mimetype
     pp = msg.get_params()
-    full_type = pp[0][0]
     params = pp[1:]
     mtype = [x.strip() for x in full_type.split('/')] if '/' in full_type else None
     if not mtype or len(mtype) > 2:
@@ -101,7 +99,6 @@ def mime_object_maker(url, mimetype, *, session=None):
         from PIL import Image
         from io import BytesIO
         response = session.get(url)
-        bio = BytesIO(response.content)
         return Image.open(bio)
 
     if mtype[1] == 'x-votable' or mtype[1] == 'x-votable+xml':
