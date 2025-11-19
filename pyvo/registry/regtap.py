@@ -783,9 +783,6 @@ class RegistryResource(dalq.Record):
                           if intf.type == "vr:webbrowser"]
 
         else:
-            service_type = expand_stdid(
-                rtcons.SERVICE_TYPE_MAP.get(
-                    service_type, service_type))
 
             candidates = [intf for intf in self.interfaces
                           if ((not std_only) or intf.is_standard)
