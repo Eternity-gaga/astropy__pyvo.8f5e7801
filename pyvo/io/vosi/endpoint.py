@@ -170,11 +170,6 @@ def parse_availability(source, *, pedantic=None, filename=None,
     """
     config = _pedantic_settings(pedantic)
 
-    if filename is None and isinstance(source, str):
-        config['filename'] = source
-    else:
-        config['filename'] = filename
-
     with iterparser.get_xml_iterator(
         source,
         _debug_python_based_parser=_debug_python_based_parser
@@ -358,11 +353,7 @@ class AvailabilityFile(av.Availability):
     """
     def parse(self, iterator, config):
         for start, tag, data, pos in iterator:
-            if start:
-                if tag == 'xml':
-                    pass
-                elif tag == 'availability':
-                    break
+            pass
 
         super().parse(iterator, config)
 

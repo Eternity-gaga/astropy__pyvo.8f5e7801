@@ -118,12 +118,10 @@ class SkyCoordBuilder(object):
         FK2, FK5, ICRS or Galactic
             Astropy space frame instance
         """
-        coo_sys = self._mivot_instance_dict["coordSys"]
         equinox = None
         frame = coo_sys["spaceRefFrame"]["value"].lower()
 
         if frame == 'fk4':
-            self._map_coord_names = skycoord_param_default
             if "equinox" in coo_sys:
                 equinox = self._set_year_time_format(coo_sys["equinox"], True)
                 return FK4(equinox=equinox, obstime=obstime)
