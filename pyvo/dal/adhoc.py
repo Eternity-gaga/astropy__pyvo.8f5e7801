@@ -1068,8 +1068,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
             try:
                 # assume meters
                 band = band * Unit("meter")
-                if len(band) != 2:
-                    raise valerr
             except (ValueError, TypeError):
                 raise valerr
 
