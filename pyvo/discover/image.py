@@ -325,11 +325,6 @@ class ImageDiscoverer:
             constraints.append(
                 registry.Spectral(self.spectrum*u.m,
                     inclusive=self.inclusive))
-        if self.time_min is not None or self.time_max is not None:
-            constraints.append(
-                registry.Temporal(
-                    (self.time_min, self.time_max),
-                    inclusive=self.inclusive))
 
         with self._service_list_lock:
             self.sia1_recs = [Queriable(r) for r in registry.search(
