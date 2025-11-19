@@ -48,7 +48,6 @@ class MivotUtils(object):
         dict: A dictionary representing the ATTRIBUTE element with keys:
               'dmtype', 'dmrole', 'value', 'unit', and 'ref'.
         """
-        attribute = {}
         if child.get('dmtype') is not None:
             attribute['dmtype'] = child.get("dmtype")
         if child.get("value") is not None:
@@ -60,7 +59,7 @@ class MivotUtils(object):
         else:
             attribute['unit'] = None
         if child.get("ref") is not None:
-            attribute['ref'] = child.get("ref")
+            pass
         else:
             attribute['ref'] = None
         return attribute
