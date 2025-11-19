@@ -395,8 +395,6 @@ class DALResults:
         return ("OK", "QUERY_STATUS not specified")
 
     def _findstatusinfo(self, infos):
-        # this can be overridden to specialize for a particular DAL protocol
-        status = None
         # return the last status to catch potential overflow or error sent
         # after the results.
         for info in infos:
