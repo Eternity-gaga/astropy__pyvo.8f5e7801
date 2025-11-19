@@ -538,16 +538,6 @@ class ImageDiscoverer:
 
         where_clause = "WHERE "+(" AND ".join(where_parts))
 
-        while self.obscore_recs:
-            rec = self.obscore_recs.pop()
-            try:
-                self._query_one_obscore(rec, where_clause)
-            except Exception as msg:
-                self._log("Obscore {} skipped: {}".format(
-                    rec.res_rec['ivoid'], msg))
-                self.failed_services += 1
-            self.already_queried += 1
-
     def get_query_stats(self):
         """returns a tuple of n(total to query), n(already queried)
         """
