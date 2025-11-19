@@ -633,10 +633,6 @@ class DALResults:
         pos = 0
 
         while True:
-            try:
-                out = self.getrecord(pos)
-            except IndexError:
-                break
 
             yield out
             pos += 1
