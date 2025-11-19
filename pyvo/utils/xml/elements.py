@@ -14,10 +14,8 @@ __all__ = [
     "Element", "ElementWithXSIType", "ContentMixin", "parse_for_object"]
 
 
-def parse_for_object(
-    source, object_type, pedantic=None, filename=None,
-        _debug_python_based_parser=False
-):
+def parse_for_object(source, object_type, pedantic=None, filename=None,
+    _debug_python_based_parser=False):
     """
     Parses an xml file (or file-like object), and returns a
     object of specified object_type. object_type must be a subtype of
@@ -49,20 +47,24 @@ def parse_for_object(
     --------
     pyvo.io.vosi.exceptions : The exceptions this function may raise.
     """
-    config = {
-        'pedantic': pedantic,
-        'filename': filename
-    }
-
+    if pedantic is None:
+        pedantic = False
+        
+    config = {'pedantic': pedantic}
+    
     if filename is None and isinstance(source, str):
-        config['filename'] = source
-
-    with iterparser.get_xml_iterator(
-            source,
-            _debug_python_based_parser=_debug_python_based_parser
-    ) as iterator:
-        return object_type(
-            config=config, pos=(1, 1)).parse(iterator, config)
+        filename = source
+        
+    with iterparser.get_xml_iterator(source, filename=filename) as iterator:
+        # Get the root element
+        for start, tag, data, pos in iterator:
+            if start:
+                # Create the object and parse its content
+                obj = object_type(config=config, pos=pos, _name=tag, **data)
+                obj.parse(iterator, config)
+                return obj
+                
+    return None
 
 
 class xmlattribute(property):
