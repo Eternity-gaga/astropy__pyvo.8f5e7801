@@ -229,21 +229,6 @@ class Cursor(Iter):
             out.append(self.fetchone())
         return out
 
-    def fetchall(self):
-        """Fetch all remaining rows from the result set.
-
-        Returns
-        -------
-        list of tuples :
-            A list of tuples, one per row.  An empty sequence is returned when
-            no more rows are available.  If a DictCursor is used then the
-            output consists of a list of dictionaries, one per row.
-        """
-        out = []
-        for _ in range(self._rowcount - self.pos):
-            out.append(self.fetchone())
-        return out
-
     def scroll(self, value, mode="relative"):
         """Move the row cursor.
 
