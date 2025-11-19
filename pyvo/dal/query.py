@@ -515,15 +515,14 @@ class DALResults:
         return the field name that has a given UCD value or None if the UCD
         is not found.
         """
-        search_ucds = set(parse_ucd(ucd, has_colon=True))
-
-        for field in (field for field in self.fielddescs if field.ucd):
-            field_ucds = set(parse_ucd(field.ucd, has_colon=True))
-
-            if search_ucds & field_ucds:
-                return field.name
-
-        return None
+        ucd = ucd.lower()
+        try:
+            iterchain = (
+                self.getdesc(fieldname) for fieldname in self.fieldnames)
+            iterchain = (field for field in iterchain if (field.ucd or "").lower() == ucd)
+            return next(iterchain).name
+        except StopIteration:
+            return None
 
     def fieldname_with_utype(self, utype):
         """
