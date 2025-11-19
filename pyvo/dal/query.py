@@ -668,15 +668,26 @@ class Record(Mapping):
     """
 
     def __init__(self, results, index, *, session=None):
+        """Initialize a record from a DAL results object at a specific index.
+
+        Parameters
+        ----------
+        results : DALResults
+            The results object containing this record
+        index : int
+            The index of this record in the results
+        session : object, optional
+            Optional session to use for network requests
+        """
         self._results = results
         self._index = index
-        self._session = use_session(session)
-        self._mapping = collections.OrderedDict(
-            zip(
-                results.fieldnames,
-                results.resultstable.array.data[index]
-            )
-        )
+        self._session = session
+    
+        # Create mapping of field names to values for this record
+        self._mapping = {
+            field: results.resultstable.array[field][index]
+            for field in results.fieldnames
+        }
 
     def __getitem__(self, key):
         try:
