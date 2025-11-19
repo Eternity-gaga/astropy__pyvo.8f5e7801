@@ -394,6 +394,7 @@ class Capability(ElementWithXSIType):
 
     @description.setter
     def description(self, description):
+        """TODO: Implement this function"""
         self._description = description
 
     @xmlelement(name='validationLevel', cls=ValidationLevel)
