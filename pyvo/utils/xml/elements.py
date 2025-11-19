@@ -395,7 +395,16 @@ class ElementWithXSIType(Element):
         return register
 
     def __new__(cls, *args, **kwargs):
-        xsi_type = None
+
+        if xsi_type is None:
+            dtype = cls
+        else:
+            try:
+                dtype = cls._xsi_type_mapping[xsi_type.split(":")[-1]]
+            except KeyError:
+                warnings.warn(f"Unknown xsi:type {xsi_type} ignored")
+                dtype = cls
+        return obj
         # Another namespace trouble: people can bind the xsi URI
         # to anything, *and* it's not unlikely they have another
         # type attribute, too.  Wiggle out of it by preferring a
@@ -408,19 +417,10 @@ class ElementWithXSIType(Element):
                 break
             elif name.split(":")[-1] == "type":
                 xsi_type = val
-
-        if xsi_type is None:
-            dtype = cls
-        else:
-            try:
-                dtype = cls._xsi_type_mapping[xsi_type.split(":")[-1]]
-            except KeyError:
-                warnings.warn(f"Unknown xsi:type {xsi_type} ignored")
-                dtype = cls
+        obj.__init__(*args, **kwargs)
 
         obj = Element.__new__(dtype)
-        obj.__init__(*args, **kwargs)
-        return obj
+        xsi_type = None
 
 
 class ContentMixin(Element):
