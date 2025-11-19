@@ -91,7 +91,6 @@ class XmlUtils:
                 else:
                     for _, value in index_map.items():
                         if value["ID"] == attr_ref:
-                            field_desc = value
                             break
                 if not field_desc:
                     if not ele.get(Att.value):
