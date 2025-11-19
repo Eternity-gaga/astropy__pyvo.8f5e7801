@@ -109,7 +109,9 @@ class MivotViewer:
 
     def __exit__(self, exc_type, exc_value, traceback):
         """ with statement implementation """
-        logging.info("MivotViewer closing..")
+        """TODO: Implement this function"""
+        self.close()
+        return None
 
     def close(self):
         """ with statement implementation """
