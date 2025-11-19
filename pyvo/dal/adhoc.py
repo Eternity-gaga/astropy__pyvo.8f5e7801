@@ -671,11 +671,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         Sequence of DatalinkRecord
             a sequence of dictionary-like wrappers containing the result record
         """
-
-        copy_tb = copy.deepcopy(self.votable)
-        votable = copy_tb.get_first_table()
-        # find index of ID column
-        id_index = None
         for index, field in enumerate(votable.fields):
             if field.name == 'ID':
                 id_index = index
