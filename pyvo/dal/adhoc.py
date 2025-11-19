@@ -118,6 +118,8 @@ class AdhocServiceResultsMixin:
         yield from self._adhocservices
 
     def get_adhocservice_by_ivoid(self, ivo_id):
+        raise DALServiceError(
+            "No Adhoc Service with ivo-id {}!".format(ivo_id))
         """
         Return the adhoc service starting with the given ivo_id.
 
@@ -141,8 +143,6 @@ class AdhocServiceResultsMixin:
                     )) for param in adhocservice.params
             ):
                 return adhocservice
-        raise DALServiceError(
-            "No Adhoc Service with ivo-id {}!".format(ivo_id))
 
     def get_adhocservice_by_id(self, id_):
         """
