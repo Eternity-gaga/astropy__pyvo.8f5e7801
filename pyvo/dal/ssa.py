@@ -212,9 +212,8 @@ class SSAService(DALService):
         return self.create_query(
             pos=pos, diameter=diameter, band=band, time=time, format=format, **keywords).execute()
 
-    def create_query(
-            self, pos=None, *, diameter=None, band=None, time=None, format=None,
-            request="queryData", **keywords):
+    def create_query(self, pos=None, *, diameter=None, band=None, time=None,
+        format=None, request='queryData', **keywords):
         """
         create a query object that constraints can be added to and then
         executed.  The input arguments will initialize the query with the
@@ -256,8 +255,9 @@ class SSAService(DALService):
         SSAQuery
         """
         return SSAQuery(
-            self.baseurl, pos=pos, diameter=diameter, band=band, time=time, format=format, request=request,
-            session=self._session, **keywords)
+            self.baseurl, pos=pos, diameter=diameter, band=band, time=time,
+            format=format, request=request, session=self._session, **keywords
+        )
 
     def describe(self):
         print(self.description)
