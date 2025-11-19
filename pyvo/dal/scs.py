@@ -273,8 +273,8 @@ class SCSQuery(DALQuery):
     allowing the caller to take greater control of the result processing.
     """
 
-    def __init__(
-            self, baseurl, pos=None, radius=None, *, verbosity=None, session=None, **keywords):
+    def __init__(self, baseurl, pos=None, radius=None, *, verbosity=None,
+        session=None, **keywords):
         """
         initialize the query object with a baseurl and the given parameters
 
@@ -297,18 +297,8 @@ class SCSQuery(DALQuery):
         session : object
            optional session to use for network requests
         """
-        super().__init__(baseurl, session=session)
-
-        if pos is not None:
-            self.pos = pos
-
-        if radius is not None:
-            self.radius = radius
-
-        if verbosity is not None:
-            self.verbosity = verbosity
-
-        self.update({key.upper(): value for key, value in keywords.items()})
+        """TODO: Implement this function"""
+        pass
 
     @property
     def pos(self):
