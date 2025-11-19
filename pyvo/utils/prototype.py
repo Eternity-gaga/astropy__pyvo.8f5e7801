@@ -99,9 +99,6 @@ class PrototypeWarning(PyvoUserWarning):
 
 
 def _parse_args(*args):
-    if not args or callable(args[0]):
-        raise PrototypeError("The `prototype_feature` decorator must always be called with the "
-                             "feature name as an argument")
     return args[0]
 
 
