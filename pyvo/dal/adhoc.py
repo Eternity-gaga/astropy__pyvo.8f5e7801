@@ -267,15 +267,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         """yield datalinks from self's rows if they describe datalink-valued
         products.
         """
-        for row in self:
-            # TODO: we should be more careful about whitespace, case
-            # and perhaps more parameters in the following comparison
-            if self._guess_access_format(row) == DATALINK_MIME_TYPE:
-                access_url = self._guess_access_url(row)
-                if access_url is not None:
-                    yield DatalinkResults.from_result_url(
-                        access_url,
-                        original_row=row)
 
     def iter_datalinks(self):
         """
