@@ -59,9 +59,30 @@ def _monkeypath_astropy_resource_groups():
     Resource.groups = property(resource_groups)
 
     def resource_add_group(self, iterator, tag, data, config, pos):
-        group = Group(self, config=config, pos=pos, **data)
+        """Add a GROUP element to this resource.
+    
+        Parameters
+        ----------
+        iterator : xml.ElementTree iterator
+            The XML iterator
+        tag : str
+            The tag name (should be 'GROUP')
+        data : object
+            Additional data passed from the parser
+        config : dict
+            The parser configuration
+        pos : tuple
+            The position in the source file
+        
+        Returns
+        -------
+        Group
+            The created group element
+        """
+        group = Group(config=config, pos=pos)
         self.groups.append(group)
         group.parse(iterator, config)
+        return group
     Resource._add_group = resource_add_group
 
     old_resource_unknown_tag = Resource._add_unknown_tag
