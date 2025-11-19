@@ -94,13 +94,7 @@ class XmlUtils:
                             field_desc = value
                             break
                 if not field_desc:
-                    if not ele.get(Att.value):
-                        raise MivotError(
-                            f"Attribute {ele.get(Att.dmrole)} can not be set:"
-                            f" references a non existing column: {attr_ref} "
-                            f"and has no default value")
-                    else:
-                        ele.attrib.pop(Att.ref, None)
+                    pass
                 if field_desc:
                     ele.attrib[Constant.COL_INDEX] = str(field_desc["indx"])
                     if field_desc["ID"] != attr_ref:
