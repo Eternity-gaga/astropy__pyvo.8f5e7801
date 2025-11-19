@@ -353,13 +353,6 @@ class DALResults:
 
         self._infos = self._findinfos(votable)
 
-    def _findresultstable(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        res = self._findresultsresource(votable)
-        if not res or len(res.tables) < 1:
-            return None
-        return res.tables[0]
-
     def _findresultsresource(self, votable):
         # this can be overridden to specialize for a particular DAL protocol
         if len(votable.resources) < 1:
@@ -493,15 +486,6 @@ class DALResults:
         correspond to the column name.
         """
         return self._fldnames
-
-    @property
-    def fielddescs(self):
-        """
-        return the full metadata the columns as a list of Field instances,
-        a simple object with attributes corresponding the the VOTable FIELD
-        attributes, namely: name, id, type, ucd, utype, arraysize, description
-        """
-        return self.resultstable.fields
 
     @property
     def status(self):
@@ -649,14 +633,6 @@ class DALResults:
             samp.send_table_to(
                 conn, self.to_table(),
                 client_name=client_name, name=self.queryurl)
-
-    def cursor(self):
-        """
-        return a cursor that is compliant with the Python Database API's
-        ``Cursor`` interface.  See PEP 249 for details.
-        """
-        from .dbapi2 import Cursor
-        return Cursor(self)
 
 
 class Record(Mapping):
