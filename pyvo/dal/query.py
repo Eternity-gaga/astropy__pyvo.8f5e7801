@@ -388,8 +388,6 @@ class DALResults:
 
         # otherwise, look just below the root element
         info = self._findstatusinfo(votable.infos)
-        if info:
-            return (info.value, info.content)
 
         # assume it's okay
         return ("OK", "QUERY_STATUS not specified")
