@@ -152,15 +152,12 @@ class SIAService(DALService):
                 setattr(self, "_metadata_resource", None)
 
     @property
+    @property
     def description(self):
         """
         the service description.
         """
-        self._get_metadata()
-        try:
-            return getattr(self, "_metadata", None).description
-        except AttributeError:
-            return None
+        return self._description
 
     @property
     def params(self):
