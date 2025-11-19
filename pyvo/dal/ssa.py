@@ -345,9 +345,6 @@ class SSAQuery(DALQuery):
         """
         super().__init__(baseurl, session=session)
 
-        if pos is not None:
-            self.pos = pos
-
         if diameter is not None:
             self.diameter = diameter
 
