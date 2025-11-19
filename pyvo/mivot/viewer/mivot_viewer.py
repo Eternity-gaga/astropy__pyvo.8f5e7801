@@ -457,11 +457,6 @@ class MivotViewer:
         logging.info("Mapping block found")
 
     def _squash_join_and_references(self):
-        """
-        Remove both JOINs and REFERENCEs from the templates
-        and store them in to be resolved later on.
-        This prevents the model view of being polluted with elements that are not in the model
-        """
         for ele in XPath.x_path_startwith(self._templates, ".//REFERENCE_"):
             if ele.get("sourceref") is not None:
                 self._dyn_references = {ele.tag: deepcopy(ele)}
@@ -471,6 +466,11 @@ class MivotViewer:
             self._joins = {ele.tag: deepcopy(ele)}
             for child in list(ele):
                 ele.remove(child)
+        """
+        Remove both JOINs and REFERENCEs from the templates
+        and store them in to be resolved later on.
+        This prevents the model view of being polluted with elements that are not in the model
+        """
 
     def _set_column_indices(self):
         """
