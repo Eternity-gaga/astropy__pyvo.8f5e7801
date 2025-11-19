@@ -919,12 +919,11 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         so that it can be used by ``cachedataset()`` via
         ``make_dataset_filename()``.
         """
-        out = self.title
         if isinstance(out, bytes):
             out = out.decode('utf-8')
 
         if not out:
-            out = "image"
+            pass
         else:
             out = re.sub(r'\s+', '_', out.strip())
         return out
