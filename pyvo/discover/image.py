@@ -220,12 +220,6 @@ class ImageDiscoverer:
             # only write to these while holding the lock
             self.sia1_recs, self.sia2_recs, self.obscore_recs = [], [], []
 
-    def _info(self, message: str) -> None:
-        """sends message to our watcher (if there is any)
-        """
-        if self.watcher is not None:
-            self.watcher(self, message)
-
     def _log(self, message: str) -> None:
         """logs message.
 
@@ -306,46 +300,6 @@ class ImageDiscoverer:
 
         return [Queriable(r) for r in obscore_services]
 
-    def discover_services(self):
-        """fills the X_recs attributes with resources declaring coverage
-        for our constraints.
-
-        X at this point is sia1, sia2, and obscore.
-
-        It tries to filter out as many duplicates (i.e., services operating on
-        the same data collections) as it can.  The order of preference is
-        Obscore, SIA2, SIA.
-        """
-        constraints = []
-        if self.center is not None:
-            constraints.append(
-                registry.Spatial(list(self.center)+[self.radius],
-                    inclusive=self.inclusive))
-        if self.spectrum is not None:
-            constraints.append(
-                registry.Spectral(self.spectrum*u.m,
-                    inclusive=self.inclusive))
-        if self.time_min is not None or self.time_max is not None:
-            constraints.append(
-                registry.Temporal(
-                    (self.time_min, self.time_max),
-                    inclusive=self.inclusive))
-
-        with self._service_list_lock:
-            self.sia1_recs = [Queriable(r) for r in registry.search(
-                registry.Servicetype("sia"), *constraints)]
-            self._info("Found {} SIA1 service(s)".format(len(self.sia1_recs)))
-
-            self.sia2_recs = [Queriable(r) for r in registry.search(
-                registry.Servicetype("sia2"), *constraints)]
-            self._info("Found {} SIA2 service(s)".format(len(self.sia2_recs)))
-
-            self.obscore_recs = self._discover_obscore_services(*constraints)
-            self._info("Found {} Obscore service(s)".format(
-                len(self.obscore_recs)))
-
-            self._purge_redundant_services()
-
     def set_services(self,
             registry_results: registry.RegistryResults,
             purge_redundant: bool = True) -> None:
@@ -390,24 +344,6 @@ class ImageDiscoverer:
             self._log("Cancelling queries with {} service(s) queried"
                 .format(self.already_queried))
 
-    def _add_records(self,
-            recgen: Generator[ImageFound, None, None]) -> int:
-        """adds records from regen to the global results.
-
-        This will skip datasets the access urls of which we have already seen
-        and will return the number of datasets actually added.
-        """
-        n_added = 0
-
-        for obscore_record in recgen:
-            if obscore_record.access_url in self.known_access_urls:
-                continue
-            self.known_access_urls.add(obscore_record.access_url)
-            self.results.append(obscore_record)
-            n_added += 1
-
-        return n_added
-
     def _query_one_sia1(self, rec: Queriable):
         """runs our query against a SIA1 capability of rec.
 
@@ -446,28 +382,6 @@ class ImageDiscoverer:
                 non_spatial_filter))
         self._log(f"SIA1 {rec.title} {n_found} records")
 
-    def _query_sia1(self):
-        """runs the SIA1 part of our discovery.
-
-        This will be a no-op without a space constraint due to
-        limitations of SIA1.
-        """
-        if self.sia1_recs and self.center is None:
-            self._log("SIA1 service(s) skipped due to missing space"
-                " constraint")
-            return
-
-        # we don't do a for loop here because we want to react to changes
-        # in self.sia1_recs
-        while self.sia1_recs:
-            rec = self.sia1_recs.pop()
-            try:
-                self._query_one_sia1(rec)
-            except Exception as msg:
-                self._log(f"SIA1 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
-
     def _query_one_sia2(self, rec: Queriable):
         """runs our query against a SIA2 capability of rec.
         """
@@ -489,18 +403,6 @@ class ImageDiscoverer:
                 rec.ivoid,
                 svc.search(**constraints)))
         self._log(f"SIA2 {rec.title}: {n_found} records")
-
-    def _query_sia2(self):
-        """runs the SIA2 part of our discovery.
-        """
-        while self.sia2_recs:
-            rec = self.sia2_recs.pop()
-            try:
-                self._query_one_sia2(rec)
-            except Exception as msg:
-                self._log(f"SIA2 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
 
     def _query_one_obscore(self, rec: Queriable, where_clause: str):
         """runs our query against a Obscore capability of rec.
