@@ -829,9 +829,24 @@ class SimpleDataType(DataType):
     """
 
     def _content_check(self, value):
+        """Check if the given value is a valid simple data type.
+        
+        Parameters
+        ----------
+        value : str
+            The data type to validate
+            
+        Raises
+        ------
+        VOSITablesWarning
+            If the value is not a recognized simple data type
+        """
         if value is not None:
-            valid_values = {
-                'integer', 'real', 'complex', 'boolean', 'char', 'string'}
+            valid_values = (
+                'string', 'integer', 'float', 'boolean', 'datetime',
+                'short', 'int', 'long', 'char', 'unicodeChar',
+                'float', 'double', 'boolean', 'bit'
+            )
             if value not in valid_values:
                 vo_warn(W02, value, self._config, self._pos)
 
