@@ -388,6 +388,9 @@ class SCSQuery(DALQuery):
 
     @verbosity.setter
     def verbosity(self, verbosity):
+        """TODO: Implement this function"""
+        if not isinstance(verbosity, int) or verbosity < 0 or verbosity > 3:
+            raise ValueError("Verbosity must be an integer between 0 and 3")
         setattr(self, "_verbosity", verbosity)
         self["VERB"] = verbosity
 
