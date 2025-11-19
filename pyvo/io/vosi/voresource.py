@@ -177,12 +177,10 @@ class SecurityMethod(ContentMixin, Element):
     this type only allows one to refer to the mechanism via a URI.
     Derived types would allow for more metadata.
     """
-    def __init__(
-        self, config=None, pos=None, _name='securityMethod', standardID=None,
-        **kwargs
-    ):
-        super().__init__(config, pos, _name, **kwargs)
 
+    def __init__(self, config=None, pos=None, _name='securityMethod',
+        standardID=None, **kwargs):
+        super().__init__(config, pos, _name, **kwargs)
         self._standardid = standardID
 
     def __repr__(self):
