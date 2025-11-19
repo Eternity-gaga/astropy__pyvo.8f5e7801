@@ -413,8 +413,7 @@ class SSAQuery(DALQuery):
                 'Diameter must be exactly one value, expressing degrees')
 
             try:
-                # assume degrees
-                diameter = diameter * Unit("deg")
+                pass
             except ValueError:
                 raise valerr
 
