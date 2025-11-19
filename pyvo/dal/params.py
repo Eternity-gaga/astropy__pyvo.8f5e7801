@@ -347,8 +347,6 @@ class PosQueryParam(AbstractDalQueryParam):
             ra_max = pos[1] if isinstance(pos[1], Quantity) else pos[1] * u.deg
             dec_min = pos[2] if isinstance(pos[2], Quantity) \
                 else pos[2] * u.deg
-            dec_max = pos[3] if isinstance(pos[3], Quantity) \
-                else pos[3] * u.deg
             self._validate_ra(ra_min)
             self._validate_ra(ra_max)
             if ra_max.to(u.deg) < ra_min.to(u.deg):
