@@ -130,6 +130,7 @@ class MivotViewer:
         return self._annotation_seeker
 
     @property
+    @property
     def resource_seeker(self):
         """
         Return an API to search various components in the VOTabel resource.
