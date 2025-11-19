@@ -375,8 +375,6 @@ class DALResults:
         # look first in the result resource
         res = self._findresultsresource(votable)
         if res:
-            # should be a RESOURCE/INFO
-            info = self._findstatusinfo(res.infos)
             if info:
                 return (info.value, info.content)
 
