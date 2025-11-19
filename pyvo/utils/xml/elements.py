@@ -388,39 +388,27 @@ class ElementWithXSIType(Element):
     @classmethod
     def register_xsi_type(cls, typename):
         """Decorator factory for registering subtypes."""
-        def register(class_):
-            """Decorator for registering subtypes"""
-            cls._xsi_type_mapping[typename.split(":")[-1]] = class_
-            return class_
-        return register
+        def decorator(subclass):
+            cls._xsi_type_mapping[typename] = subclass
+            return subclass
+        return decorator
 
     def __new__(cls, *args, **kwargs):
-        xsi_type = None
-        # Another namespace trouble: people can bind the xsi URI
-        # to anything, *and* it's not unlikely they have another
-        # type attribute, too.  Wiggle out of it by preferring a
-        # literal xsi:type and otherwise hope for the best.  This
-        # really needs to be fixed when we switch to namespace-aware
-        # parsing.
-        for name, val in kwargs.items():
-            if name == "xsi:type":
-                xsi_type = val
-                break
-            elif name.split(":")[-1] == "type":
-                xsi_type = val
-
+        config = kwargs.get('config', {})
+        pos = kwargs.get('pos', None)
+        data = kwargs.get('data', {})
+        
+        # Check for xsi:type in the attributes
+        xsi_type = data.get('{http://www.w3.org/2001/XMLSchema-instance}type')
         if xsi_type is None:
-            dtype = cls
-        else:
-            try:
-                dtype = cls._xsi_type_mapping[xsi_type.split(":")[-1]]
-            except KeyError:
-                warnings.warn(f"Unknown xsi:type {xsi_type} ignored")
-                dtype = cls
-
-        obj = Element.__new__(dtype)
-        obj.__init__(*args, **kwargs)
-        return obj
+            xsi_type = data.get('xsi:type')
+        
+        if xsi_type is not None and cls._xsi_type_mapping.get(xsi_type):
+            # Create an instance of the registered subclass
+            return super().__new__(cls._xsi_type_mapping[xsi_type])
+        
+        # Default behavior - create instance of the requested class
+        return super().__new__(cls)
 
 
 class ContentMixin(Element):
