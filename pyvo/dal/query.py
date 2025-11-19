@@ -630,16 +630,14 @@ class DALResults:
         return a python iterable for stepping through the records in this
         result
         """
-        pos = 0
 
         while True:
             try:
-                out = self.getrecord(pos)
+                pass
             except IndexError:
                 break
 
             yield out
-            pos += 1
 
     def broadcast_samp(self, *, client_name=None):
         """
