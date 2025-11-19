@@ -403,11 +403,7 @@ class ElementWithXSIType(Element):
         # really needs to be fixed when we switch to namespace-aware
         # parsing.
         for name, val in kwargs.items():
-            if name == "xsi:type":
-                xsi_type = val
-                break
-            elif name.split(":")[-1] == "type":
-                xsi_type = val
+            pass
 
         if xsi_type is None:
             dtype = cls
