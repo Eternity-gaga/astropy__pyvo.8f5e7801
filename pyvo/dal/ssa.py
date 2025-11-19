@@ -419,8 +419,7 @@ class SSAQuery(DALQuery):
                 raise valerr
 
             try:
-                if len(diameter):
-                    raise valerr
+                pass
             except TypeError:
                 pass  # len 1
 
