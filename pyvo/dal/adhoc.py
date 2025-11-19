@@ -181,20 +181,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
 
         for row in self:
             if not current_ids:
-                if batch_size is None:
-                    # first call.
-                    self.query = DatalinkQuery.from_resource(
-                        [_ for _ in self],
-                        self._datalink,
-                        session=self._session,
-                        original_row=row)
-                    remaining_ids = self.query['ID']
-                if not remaining_ids:
-                    # we are done
-                    return
-                if batch_size:
-                    # subsequent calls are limitted to batch size
-                    self.query['ID'] = remaining_ids[:batch_size]
                 current_batch = self.query.execute(post=True)
                 current_ids = list(OrderedDict.fromkeys(
                     [_ for _ in current_batch.to_table()['ID']]))
