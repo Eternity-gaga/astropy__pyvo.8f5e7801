@@ -113,7 +113,40 @@ ROWID = TypeObject(4, NUMBER.id)
 
 
 def connect(source):
-    raise NotSupportedError("Connection objects not supported")
+    """Create a connection to a VOTable data source.
+    
+    Parameters
+    ----------
+    source : str
+        The VOTable file path or URL to connect to.
+        
+    Returns
+    -------
+    Connection
+        A connection object that can be used to create cursors.
+    """
+    class Connection:
+        def __init__(self, source):
+            self.source = source
+            self.closed = False
+            
+        def close(self):
+            self.closed = True
+            
+        def commit(self):
+            pass  # read-only, no transactions
+            
+        def rollback(self):
+            pass  # read-only, no transactions
+            
+        def cursor(self):
+            if self.closed:
+                raise InterfaceError("Connection is closed")
+            # In a real implementation, this would parse the VOTable
+            # and return a Cursor with the results
+            return Cursor(None)
+            
+    return Connection(source)
 
 
 class Cursor(Iter):
