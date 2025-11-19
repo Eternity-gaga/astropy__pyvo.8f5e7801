@@ -196,8 +196,6 @@ class TablesFile(Element):
         self._tableset = None
         self._table = None
 
-        self._ntables = None
-
         version = str(version)
         if version not in ("1.0", "1.1"):
             raise ValueError("'version' should be one of '1.0' or '1.1'")
