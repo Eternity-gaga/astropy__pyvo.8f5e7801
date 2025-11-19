@@ -482,9 +482,8 @@ class BaseParam(Element):
     """
 
     def __init__(self, config=None, pos=None, _name='', **kwargs):
-        super().__init__(
-            config=config, pos=pos, _name=_name, **kwargs)
-
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
+        
         self._name = None
         self._description = None
         self._unit = None
@@ -492,7 +491,7 @@ class BaseParam(Element):
         self._utype = None
 
     def __repr__(self):
-        return '<BaseParam name="{}"/>'.format(self.name)
+        return f'<BaseParam name="{self.name}">...</BaseParam>'
 
     @xmlelement(plain=True, multiple_exc=W05)
     def name(self):
