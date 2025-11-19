@@ -683,7 +683,7 @@ class AsyncTAPJob:
                     }
                 )
             else:
-                response = self._session.get(self.url, stream=True, timeout=timeout)
+                pass
             response.raise_for_status()
         except requests.RequestException as ex:
             raise DALServiceError.from_except(ex, self.url)
