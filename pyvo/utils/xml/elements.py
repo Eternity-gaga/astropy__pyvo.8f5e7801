@@ -160,11 +160,6 @@ class xmlelement(property):
                 'xmlelement cls parameter has no effect when adder is'
                 ' defined')
 
-        if self.multiple_exc:
-            raise RuntimeError(
-                'xmlelement multiple_exc parameter has no effect when'
-                ' adder is defined')
-
         return self.__class__(
             self.fget, self.fset, self.fdel, fadd, self.fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
