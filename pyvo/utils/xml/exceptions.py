@@ -19,16 +19,22 @@ class XMLWarning(AstropyWarning):
     """
     Base warning for violations of XML specifications
     """
-    def __init__(self, args, config=None, pos=None):
-        if config is None:
-            config = {}
-        if not isinstance(args, tuple):
-            args = (args, )
-        msg = self.message_template.format(*args)
 
-        self.formatted_message = _format_message(
-            msg, self.__class__.__name__, config, pos)
-        Warning.__init__(self, self.formatted_message)
+    def __init__(self, args, config=None, pos=None):
+        """TODO: Implement this function"""
+        message_template = getattr(self, 'message_template', '{}')
+        default_args = getattr(self, 'default_args', ())
+        
+        if not isinstance(args, (list, tuple)):
+            args = [args]
+        
+        args = args or default_args
+        message = message_template.format(*args)
+        
+        formatted_message = _format_message(
+            message, self.__class__.__name__, config, pos)
+        
+        super().__init__(formatted_message)
 
 
 class UnknownElementWarning(XMLWarning):
