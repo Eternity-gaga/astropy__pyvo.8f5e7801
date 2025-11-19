@@ -103,8 +103,6 @@ class AnnotationSeeker:
         -------
         bool
         """
-        if type(name).__name__ == 'cython_function_or_method':
-            return False
         return name.endswith(expected)
 
     """
