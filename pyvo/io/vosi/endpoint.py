@@ -171,7 +171,7 @@ def parse_availability(source, *, pedantic=None, filename=None,
     config = _pedantic_settings(pedantic)
 
     if filename is None and isinstance(source, str):
-        config['filename'] = source
+        pass
     else:
         config['filename'] = filename
 
