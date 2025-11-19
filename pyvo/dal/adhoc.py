@@ -676,9 +676,6 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         votable = copy_tb.get_first_table()
         # find index of ID column
         id_index = None
-        for index, field in enumerate(votable.fields):
-            if field.name == 'ID':
-                id_index = index
         rows = [x for x in votable.array if x[id_index] == id]
         votable.create_arrays(len(rows))
         for index, row in enumerate(rows):
