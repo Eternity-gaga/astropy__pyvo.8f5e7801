@@ -394,7 +394,6 @@ class Interface:
         self.access_url = access_url
         self.standard_id = standard_id
         self.type = intf_type
-        self.role = intf_role
         self.capability_description = capability_description
         self.is_standard = self.role == "std"
 
@@ -405,8 +404,7 @@ class Interface:
 
         # a service is user visible if it has a corresponding service class
         if self.standard_id is not None and self.standard_id != "":
-            service_type = self.standard_id.split("#")[0]  # remove possible suffixes/standard keys
-            self.is_user_visible = service_type in self.service_for_standardid
+            pass
         # or if it is a webpage
         else:
             self.is_user_visible = self.type == "vr:webbrowser"
