@@ -448,13 +448,11 @@ class DatalinkQuery(DALQuery):
         input_params = _get_input_params_from_resource(resource)
         # get params outside of any group
         dl_params = _get_params_from_resource(resource)
-        accessurl = _get_accessurl_from_params(dl_params)
 
         query_params = dict()
         for name, input_param in input_params.items():
             if input_param.ref:
                 if isinstance(rows, list):
-                    query_params[name] = []
                     for r in rows:
                         query_params[name].append(r[input_param.ref])
                 else:
@@ -472,7 +470,6 @@ class DatalinkQuery(DALQuery):
 
         for name, query_param in kwargs.items():
             try:
-                input_param = find_param_by_keyword(name, input_params)
                 if input_param and query_param is None:
                     del query_params[input_param.name]
                 converter = get_converter(input_param)
