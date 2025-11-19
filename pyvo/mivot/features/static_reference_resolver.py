@@ -39,33 +39,4 @@ class StaticReferenceResolver:
             If the reference is dynamic.
         """
         resolved_refs = 0
-        for ele in XPath.x_path_startwith(mivot_block, './/REFERENCE_'):
-            dmref = ele.get("dmref")
-            # If we have no @dmref in REFERENCE, we consider this is a ref based on a keys
-            if dmref is None:
-                raise NotImplementedError("Dynamic reference not implemented")
-            target = annotation_seeker.get_globals_instance_by_dmid(dmref)
-            found_in_global = True
-            if target is None and templates_ref is not None:
-                target = annotation_seeker.get_templates_instance_by_dmid(templates_ref, dmref)
-                found_in_global = False
-            if target is None:
-                raise MivotError(f"Cannot resolve reference={dmref}")
-            # Resolve static references recursively
-            if not found_in_global:
-                StaticReferenceResolver.resolve(annotation_seeker, templates_ref, ele)
-            else:
-                StaticReferenceResolver.resolve(annotation_seeker, None, ele)
-            # Set the reference role to the copied instance
-            target_copy = deepcopy(target)
-            # If the reference is within a collection: no role
-            if ele.get('dmrole'):
-                target_copy.attrib["dmrole"] = ele.get('dmrole')
-            parent_map = {c: p for p in mivot_block.iter() for c in p}
-            parent = parent_map[ele]
-            # Insert the referenced object
-            parent.append(target_copy)
-            # Drop the reference
-            parent.remove(ele)
-            resolved_refs += 1
         return resolved_refs
