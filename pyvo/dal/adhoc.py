@@ -377,7 +377,8 @@ class DatalinkService(DALService, AvailabilityMixin, CapabilityMixin):
         --------
         DatalinkResults
         """
-        return self.create_query(id, responseformat=responseformat, **keywords).execute()
+        query = self.create_query(id, responseformat=responseformat, **keywords)
+        return query.execute()
 
     # alias for service discovery
     search = run_sync
