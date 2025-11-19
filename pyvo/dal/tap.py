@@ -597,7 +597,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
                     'table update job location missing in response')
             # run the job
             job = AsyncTAPJob(job_url, session=self._session)
-            job = job.run().wait()
             job.raise_if_error()
             # TODO job.delete()
         else:
