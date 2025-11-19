@@ -170,11 +170,6 @@ class VOSITables:
             tables_url = '{}/{}'.format(self._endpoint_url, name)
             response = self._get_table_file(tables_url)
 
-            try:
-                response.raise_for_status()
-            except requests.RequestException as ex:
-                raise DALServiceError.from_except(ex, tables_url)
-
             table = vosi.parse_tables(response.raw.read).get_first_table()
             self._cache[name] = table
 
