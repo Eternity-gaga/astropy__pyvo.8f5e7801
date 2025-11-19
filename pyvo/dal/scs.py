@@ -542,10 +542,11 @@ class SCSRecord(DatalinkRecordMixin, Record):
         """
         the position of the object or observation described by this record.
         """
-        return SkyCoord(
-            ra=self.getbyucd("POS_EQ_RA_MAIN"),
-            dec=self.getbyucd("POS_EQ_DEC_MAIN"),
-            unit="deg", frame="icrs")
+        ra = self.get('RA')
+        dec = self.get('DEC')
+        if ra is not None and dec is not None:
+            return SkyCoord(ra=ra, dec=dec, unit='deg', frame='icrs')
+        return None
 
     @property
     def id(self):
