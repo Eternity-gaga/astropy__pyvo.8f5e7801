@@ -105,10 +105,6 @@ class TablesMixin(CapabilityMixin):
     @stream_decode_content
     def _tables(self):
         try:
-            interfaces = next(
-                _ for _ in self.capabilities if _.standardid.startswith(
-                    'ivo://ivoa.net/std/VOSI#tables')
-            ).interfaces
             accessurls = chain.from_iterable(_.accessurls for _ in interfaces)
             tables_urls = (_.value for _ in accessurls)
         except StopIteration:
@@ -119,7 +115,6 @@ class TablesMixin(CapabilityMixin):
 
         for tables_url in tables_urls:
             try:
-                response = self._session.get(tables_url, stream=True)
                 response.raise_for_status()
                 break
             except requests.RequestException:
