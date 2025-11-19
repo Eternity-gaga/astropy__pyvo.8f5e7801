@@ -283,7 +283,10 @@ class Jobs(HomogeneousList, UWSElement):
 
     @jobs.adder
     def jobs(self, iterator, tag, data, config, pos):
-        return
+        """TODO: Implement this function"""
+        job = JobSummary(config, pos, 'job', **data)
+        job.parse(iterator, config)
+        self.append(job)
 
     @uwselement(name='jobref')
     def joblist(self):
