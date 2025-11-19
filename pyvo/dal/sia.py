@@ -740,7 +740,10 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         the scale of the pixels in each image axis, in degrees/pixel,
         as a astropy Quantity deg / pix
         """
-        return self.getbyucd("VOX:Image_Scale") * (Unit("deg") / Unit("pix"))
+        scale_values = self.getbyucd("VOX:WCS_Scale")
+        if scale_values is None:
+            return None
+        return Quantity(scale_values, Unit("deg / pix"))
 
     @property
     def format(self):
