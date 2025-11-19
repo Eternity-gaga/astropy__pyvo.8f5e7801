@@ -184,7 +184,6 @@ def object_attrs(obj):
 
 
 def object_children(obj):
-    objtype = type(obj)
 
     try:
         for child in obj:
@@ -200,7 +199,7 @@ def object_children(obj):
                 element_name = descr.name
 
                 if descr.fformat:
-                    fformat = partial(descr.fformat, obj)
+                    pass
                 else:
                     fformat = None
                 yield (element_name, fformat, child)
