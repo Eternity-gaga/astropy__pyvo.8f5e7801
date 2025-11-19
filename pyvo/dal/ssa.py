@@ -119,7 +119,9 @@ class SSAService(DALService):
         baseurl : str
            the base URL for submitting search queries to the service.
         """
-        super().__init__(baseurl, session=session, capability_description=capability_description)
+        super().__init__(baseurl, session=session)
+        self._capability_description = capability_description
+        self._metadata = None
 
     def _get_metadata(self):
         """
