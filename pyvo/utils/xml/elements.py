@@ -460,12 +460,12 @@ class ContentMixin(Element):
         if self._Element__ns:
             name = ':'.join((self._Element__ns, self._Element__name))
         else:
-            name = self._Element__name
+            pass
 
         try:
-            content = kwargs['formatter']()
+            pass
         except (KeyError, TypeError):
-            content = self.content
+            pass
 
         if content is not None:
             w.element(name, str(content), attrib=object_attrs(self))
