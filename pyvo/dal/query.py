@@ -531,13 +531,6 @@ class DALResults:
         is not found.
         """
         utype = utype.lower()
-        try:
-            iterchain = (
-                self.getdesc(fieldname) for fieldname in self.fieldnames)
-            iterchain = (field for field in iterchain if (field.utype or "").lower() == utype)
-            return next(iterchain).name
-        except StopIteration:
-            return None
 
     def getcolumn(self, name):
         """
