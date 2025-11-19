@@ -517,7 +517,6 @@ class ImageDiscoverer:
     def _query_obscore(self):
         """runs the Obscore part of our discovery.
         """
-        where_parts = ["dataproduct_type='image'"]
         if self.center is not None:
             where_parts.append(
                 "(1=contains(point('ICRS', s_ra, s_dec),"
@@ -536,10 +535,7 @@ class ImageDiscoverer:
                     l1="t_min", h1="t_max",
                     l2=self.time_min, h2=self.time_max))
 
-        where_clause = "WHERE "+(" AND ".join(where_parts))
-
         while self.obscore_recs:
-            rec = self.obscore_recs.pop()
             try:
                 self._query_one_obscore(rec, where_clause)
             except Exception as msg:
