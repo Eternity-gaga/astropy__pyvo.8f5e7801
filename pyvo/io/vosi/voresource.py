@@ -370,15 +370,21 @@ class Capability(ElementWithXSIType):
         """
         Prints out a human readable description
         """
-        print("Capability {}".format(self.standardid))
-        print()
-
+        print('Capability')
+        if self.standardid:
+            print('  Standard ID:', self.standardid)
         if self.description:
-            print(self.description)
-            print()
-
-        for interface in self.interfaces:
-            interface.describe()
+            print('  Description:', self.description)
+    
+        if self.validationlevels:
+            print('  Validation Levels:')
+            for vl in self.validationlevels:
+                print('   ', vl.content, '(validated by:', vl.validatedby or 'unknown', ')')
+    
+        if self.interfaces:
+            print('  Interfaces:')
+            for interface in self.interfaces:
+                interface.describe()
 
     @xmlelement(plain=True, multiple_exc=W06)
     def description(self):
