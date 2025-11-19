@@ -171,8 +171,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
                 " parsing TAP examples")
 
         response = self._session.get(examples_uri, stream=True)
-        if response.status_code == 404:
-            return []
 
         try:
             response.raise_for_status()
