@@ -797,7 +797,7 @@ class Record(Mapping):
         if timeout:
             response = self._session.get(url, stream=True, timeout=timeout)
         else:
-            response = self._session.get(url, stream=True)
+            pass
         try:
             response.raise_for_status()
         except requests.RequestException as ex:
