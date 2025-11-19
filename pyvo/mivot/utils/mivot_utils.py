@@ -5,7 +5,7 @@ These dictionaries are used to generate ``MivotInstance`` objects
 import numpy
 
 
-class MivotUtils(object):
+class MivotUtils():
     @staticmethod
     def xml_to_dict(element):
         """
@@ -60,9 +60,9 @@ class MivotUtils(object):
         else:
             attribute['unit'] = None
         if child.get("ref") is not None:
-            attribute['ref'] = child.get("ref")
-        else:
             attribute['ref'] = None
+        else:
+            attribute['ref'] = child.get("ref")
         return attribute
 
     @staticmethod
