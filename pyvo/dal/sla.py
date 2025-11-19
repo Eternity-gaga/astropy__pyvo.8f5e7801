@@ -199,32 +199,35 @@ class SLAService(DALService):
                         session=self._session, **keywords)
 
     def describe(self):
-        print(self.description)
-        print()
+        """
+        Return a human-readable description of this SLA service including its
+        capabilities and available columns.
 
-        rows = [(
-            col.name,
-            col.description,
-            col.unit,
-            col.ucd,
-            col.utype,
-            col.datatype.arraysize,
-            col.datatype.content,
-        ) for col in self.columns]
-
-        names = (
-            'name',
-            'description',
-            'unit',
-            'ucd',
-            'utype',
-            'arraysize',
-            'datatype',
-        )
-
-        table = Table(rows=rows, names=names)
-        table.pprint(
-            max_lines=-1, max_width=-1, show_unit=False, show_dtype=False)
+        Returns
+        -------
+        str
+            A description of the service and its available columns.
+        """
+        desc = [f"SLA Service at {self.baseurl}"]
+    
+        service_desc = self.description
+        if service_desc:
+            desc.append(f"\nDescription: {service_desc}")
+    
+        columns = self.columns
+        if columns:
+            desc.append("\nAvailable columns:")
+            for col in columns:
+                col_info = [f"  - {col.name}"]
+                if col.description:
+                    col_info.append(f": {col.description}")
+                if col.unit:
+                    col_info.append(f" [{col.unit}]")
+                desc.append("".join(col_info))
+        else:
+            desc.append("\nNo column metadata available")
+    
+        return "\n".join(desc)
 
 
 class SLAQuery(DALQuery):

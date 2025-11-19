@@ -97,6 +97,7 @@ class JobFile(JobSummary):
 
     @xmlattribute
     def version(self):
+        """Returns the version of the job file"""
         return self._version
 
     @version.setter
