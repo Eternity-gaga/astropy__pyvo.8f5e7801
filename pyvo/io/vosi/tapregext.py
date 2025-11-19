@@ -179,17 +179,17 @@ class LanguageFeature(Element):
 
 
 class LanguageFeatureList(Element, HomogeneousList):
-    def __init__(
-        self, config=None, pos=None, _name='languageFeatures', **kwargs
-    ):
-        Element.__init__(self, config, pos, _name, **kwargs)
-        HomogeneousList.__init__(self, LanguageFeature)
 
-        self.type = kwargs.get('type')
-        self._features = HomogeneousList(LanguageFeature)
+    def __init__(self, config=None, pos=None, _name='languageFeatures', **
+        kwargs):
+        """A list of language features with a type attribute"""
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
+        HomogeneousList.__init__(self, LanguageFeature)
+        self._type = None
 
     @xmlattribute
     def type(self):
+        """The type identifier for this feature list (typically an IVOA ID)"""
         return self._type
 
     @type.setter
@@ -198,6 +198,7 @@ class LanguageFeatureList(Element, HomogeneousList):
 
     @xmlelement(name='feature', cls=LanguageFeature)
     def features(self):
+        """The list of language features"""
         return self
 
 
