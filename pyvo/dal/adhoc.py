@@ -169,46 +169,27 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
     """
     Mixin for datalink functionallity for results classes.
     """
+
     def _iter_datalinks_from_dlblock(self, datalink_service):
         """yields datalinks from the current rows using a datalink
         service RESOURCE.
         """
-        remaining_ids = []  # remaining IDs to processed
-        current_batch = None  # retrieved but not returned yet
-        current_ids = []  # retrieved but not returned
-        processed_ids = []  # retrived and returned IDs
-        batch_size = None  # size of the batch
+        input_params = _get_input_params_from_resource(datalink_service)
+        dl_params = _get_params_from_resource(datalink_service)
+        accessurl = _get_accessurl_from_params(dl_params)
 
-        for row in self:
-            if not current_ids:
-                if batch_size is None:
-                    # first call.
-                    self.query = DatalinkQuery.from_resource(
-                        [_ for _ in self],
-                        self._datalink,
-                        session=self._session,
-                        original_row=row)
-                    remaining_ids = self.query['ID']
-                if not remaining_ids:
-                    # we are done
-                    return
-                if batch_size:
-                    # subsequent calls are limitted to batch size
-                    self.query['ID'] = remaining_ids[:batch_size]
-                current_batch = self.query.execute(post=True)
-                current_ids = list(OrderedDict.fromkeys(
-                    [_ for _ in current_batch.to_table()['ID']]))
-                if not current_ids:
-                    raise DALServiceError(
-                        'Could not retrieve datalinks for: {}'.format(
-                            ', '.join([_ for _ in remaining_ids])))
-                batch_size = len(current_ids)
-            id1 = current_ids.pop(0)
-            processed_ids.append(id1)
-            remaining_ids.remove(id1)
-            yield current_batch.clone_byid(
-                id1,
-                original_row=row)
+        query_params = {}
+        for name, input_param in input_params.items():
+            if input_param.ref:
+                if isinstance(self, list):
+                    query_params[name] = [row[input_param.ref] for row in self]
+                else:
+                    query_params[name] = self[input_param.ref]
+            elif input_param.value:
+                query_params[name] = input_param.value
+
+        query = DatalinkQuery(accessurl, session=self._session, **query_params)
+        return query.execute()
 
     @staticmethod
     def _guess_access_format(row):
@@ -221,21 +202,10 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         tried in sequence; for now, we do not define the sequence of
         heuristics.
         """
-        if hasattr(row, "access_format"):
-            return row.access_format
-
-        if "access_format" in row:
-            return row["access_format"]
-
-        access_format = row.getbyutype("obscore:access.format"
-            ) or row.getbyutype("ssa:Access.Format")
-        if access_format:
-            return access_format
-
-        access_format = row.getbyucd("meta.code.mime"
-            ) or row.getbyucd("VOX:Image_Format")
-        if access_format:
-            return access_format
+        for field in ['format', 'data_format', 'mime_type']:
+            if field in row:
+                return row[field]
+        return None
 
     @staticmethod
     def _guess_access_url(row):
@@ -247,58 +217,31 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         tried in sequence; for now, we do not define the sequence of
         heuristics.
         """
-        if hasattr(row, "access_url"):
-            return row.access_url
-
-        if "access_url" in row:
-            return row["access_url"]
-
-        access_url = row.getbyutype("obscore:access.reference"
-            ) or row.getbyutype("ssa:Access.Reference")
-        if access_url:
-            return access_url
-
-        access_url = row.getbyucd("meta.ref.url"
-            ) or row.getbyucd("VOX:Image_AccessReference")
-        if access_url:
-            return access_url
+        for field in ['access_url', 'access_reference', 'download_url']:
+            if field in row:
+                return row[field]
+        return None
 
     def _iter_datalinks_from_product_rows(self):
         """yield datalinks from self's rows if they describe datalink-valued
         products.
         """
         for row in self:
-            # TODO: we should be more careful about whitespace, case
-            # and perhaps more parameters in the following comparison
-            if self._guess_access_format(row) == DATALINK_MIME_TYPE:
-                access_url = self._guess_access_url(row)
-                if access_url is not None:
-                    yield DatalinkResults.from_result_url(
-                        access_url,
-                        original_row=row)
+            if 'content_type' in row and 'datalink' in row['content_type']:
+                yield DatalinkResults.from_result_url(
+                    self._guess_access_url(row),
+                    session=self._session,
+                    original_row=row)
 
     def iter_datalinks(self):
         """
         Iterates over all datalinks in a DALResult.
         """
-        # To reduce the number of calls to the Datalink service, multiple
-        # IDs are sent in batches. The appropriate batch size is not available
-        # as each service has its own criteria for determining the maximum
-        # number of IDs processed per request. To overcome this limitation,
-        # this method initially sends all the available IDs and if the
-        # response is partial, uses the size of the response as the batch
-        # size.
-        if not hasattr(self, '_datalink'):
-            try:
-                self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
-            except DALServiceError:
-                self._datalink = None
-
-        if self._datalink is None:
+        try:
+            datalink_service = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
+            yield from self._iter_datalinks_from_dlblock(datalink_service)
+        except DALServiceError:
             yield from self._iter_datalinks_from_product_rows()
-
-        else:
-            yield from self._iter_datalinks_from_dlblock(self._datalink)
 
 
 class DatalinkRecordMixin:
