@@ -109,7 +109,9 @@ class MivotViewer:
 
     def __exit__(self, exc_type, exc_value, traceback):
         """ with statement implementation """
-        logging.info("MivotViewer closing..")
+        """TODO: Implement this function"""
+        self.close()
+        return None
 
     def close(self):
         """ with statement implementation """
@@ -273,8 +275,6 @@ class MivotViewer:
         Returns:
              numpy row: the current table row of None if the end of the table has been reached
         """
-        if self._table_iterator is None:
-            return None
         self._current_data_row = self._table_iterator.get_next_row()
         return self._current_data_row
 
