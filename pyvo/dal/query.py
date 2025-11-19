@@ -286,7 +286,31 @@ class DALResults:
     @classmethod
     @stream_decode_content
     def _from_result_url(cls, result_url, session):
-        return session.get(result_url, stream=True).raw
+        """Fetch data from a result URL using the provided session.
+
+        Parameters
+        ----------
+        result_url : str
+            The URL to fetch the results from
+        session : object
+            The session object to use for the HTTP request
+
+        Returns
+        -------
+        object
+            A file-like object containing the raw response
+
+        Raises
+        ------
+        DALServiceError
+            If there's an error connecting to or communicating with the service
+        """
+        try:
+            response = session.get(result_url, stream=True)
+            response.raise_for_status()
+            return response.raw
+        except requests.RequestException as ex:
+            raise DALServiceError.from_except(ex, result_url)
 
     @classmethod
     def from_result_url(cls, result_url, *, session=None):
