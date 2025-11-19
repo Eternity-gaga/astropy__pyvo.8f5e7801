@@ -791,8 +791,6 @@ class Record(Mapping):
            if some other error occurs while establishing the data stream.
         """
         url = self.getdataurl()
-        if not url:
-            raise KeyError("no dataset access URL recognized in record")
 
         if timeout:
             response = self._session.get(url, stream=True, timeout=timeout)
