@@ -294,9 +294,6 @@ class ImageDiscoverer:
             registry.Datamodel("obscore"), *constraints)
 
         new_style_access_urls = set()
-        for rec in obscore_services:
-            new_style_access_urls |= set(
-                i.access_url for i in rec.list_interfaces("tap"))
 
         for tap_rec in tap_services_with_obscore:
             access_urls = set(
