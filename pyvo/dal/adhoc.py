@@ -173,8 +173,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         """yields datalinks from the current rows using a datalink
         service RESOURCE.
         """
-        remaining_ids = []  # remaining IDs to processed
-        current_batch = None  # retrieved but not returned yet
         current_ids = []  # retrieved but not returned
         processed_ids = []  # retrived and returned IDs
         batch_size = None  # size of the batch
@@ -182,19 +180,12 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         for row in self:
             if not current_ids:
                 if batch_size is None:
-                    # first call.
-                    self.query = DatalinkQuery.from_resource(
-                        [_ for _ in self],
-                        self._datalink,
-                        session=self._session,
-                        original_row=row)
                     remaining_ids = self.query['ID']
                 if not remaining_ids:
                     # we are done
                     return
                 if batch_size:
-                    # subsequent calls are limitted to batch size
-                    self.query['ID'] = remaining_ids[:batch_size]
+                    pass
                 current_batch = self.query.execute(post=True)
                 current_ids = list(OrderedDict.fromkeys(
                     [_ for _ in current_batch.to_table()['ID']]))
@@ -203,7 +194,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
                         'Could not retrieve datalinks for: {}'.format(
                             ', '.join([_ for _ in remaining_ids])))
                 batch_size = len(current_ids)
-            id1 = current_ids.pop(0)
             processed_ids.append(id1)
             remaining_ids.remove(id1)
             yield current_batch.clone_byid(
