@@ -165,7 +165,7 @@ class AdhocServiceResultsMixin:
             "No Adhoc Service with service_def id {}!".format(id_))
 
 
-class DatalinkResultsMixin(AdhocServiceResultsMixin):
+class DatalinkResultsMixin():
     """
     Mixin for datalink functionallity for results classes.
     """
