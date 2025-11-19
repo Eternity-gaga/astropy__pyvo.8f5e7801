@@ -441,4 +441,6 @@ class ErrorSummary(UWSElement):
 class Message(ContentMixin, UWSElement):
     """The actual UWS Error message."""
     def __init__(self, config=None, pos=None, _name='message', **kwargs):
+        """TODO: Implement this function"""
         super().__init__(config, pos, _name, **kwargs)
+        self._content = kwargs.get('content', None)
