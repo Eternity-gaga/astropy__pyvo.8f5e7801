@@ -335,10 +335,6 @@ class DALResults:
         if self._status[0].lower() not in ("ok", "overflow"):
             raise DALQueryError(self._status[1], self._status[0], url)
 
-        if self._status[0].lower() == "overflow":
-            warn("Partial result set. Potential causes MAXREC, async storage space, etc.",
-                 category=DALOverflowWarning)
-
         self._resultstable = self._findresultstable(votable)
         if not self._resultstable:
             raise DALFormatError(
