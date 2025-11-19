@@ -955,10 +955,10 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         super().__init__(baseurl, **kwargs)
 
         if circle is not None:
-            self.circle = circle
+            pass
 
         if range is not None:
-            self.range = range
+            pass
 
         if polygon is not None:
             self.polygon = polygon
