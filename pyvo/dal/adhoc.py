@@ -292,7 +292,7 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
             try:
                 self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
             except DALServiceError:
-                self._datalink = None
+                pass
 
         if self._datalink is None:
             yield from self._iter_datalinks_from_product_rows()
