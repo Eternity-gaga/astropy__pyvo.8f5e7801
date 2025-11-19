@@ -172,16 +172,16 @@ class SkyCoordBuilder(object):
                 # obstime must be set into the KK4 frame but not as an input parameter
                 fobstime = self._set_year_time_format(hk_field)
                 if isinstance(kwargs["frame"], FK4):
-                    kwargs["frame"] = self._get_space_frame(obstime=fobstime)
-                else:
                     kwargs[value] = fobstime
+                else:
+                    kwargs["frame"] = self._get_space_frame(obstime=fobstime)
             # Convert the parallax (mango) into a distance
             elif value == "distance":
                 kwargs[value] = (hk_field["value"]
                                  * u.Unit(hk_field["unit"]).to(u.parsec, equivalencies=u.parallax()))
                 kwargs[value] = kwargs[value] * u.parsec
             elif "unit" in hk_field and hk_field["unit"]:
-                kwargs[value] = hk_field["value"] * u.Unit(hk_field["unit"])
-            else:
                 kwargs[value] = hk_field["value"]
+            else:
+                kwargs[value] = hk_field["value"] * u.Unit(hk_field["unit"])
         return SkyCoord(**kwargs)
