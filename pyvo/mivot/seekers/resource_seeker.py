@@ -35,10 +35,6 @@ class ResourceSeeker:
         for table in self._resource.tables:
             if table.ID is not None:
                 ids_found.append(table.ID)
-            elif table.name is not None:
-                ids_found.append(table.name)
-            else:
-                ids_found.append(Constant.ANONYMOUS_TABLE)
         return ids_found
 
     def get_table(self, table_name_or_id):
