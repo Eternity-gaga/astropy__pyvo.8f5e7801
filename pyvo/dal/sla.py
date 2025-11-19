@@ -169,7 +169,7 @@ class SLAService(DALService):
         """
         return self.create_query(wavelength, **keywords).execute()
 
-    def create_query(self, wavelength=None, *, request="queryData", **keywords):
+    def create_query(self, wavelength=None, *, request='queryData', **keywords):
         """
         create a query object that constraints can be added to and then
         executed.  The input arguments will initialize the query with the
@@ -195,8 +195,10 @@ class SLAService(DALService):
         --------
         SLAQuery
         """
-        return SLAQuery(baseurl=self.baseurl, wavelength=wavelength, request=request,
-                        session=self._session, **keywords)
+        query = SLAQuery(self.baseurl, wavelength, request=request, session=self._session)
+        for key, value in keywords.items():
+            query[key.upper()] = value
+        return query
 
     def describe(self):
         print(self.description)
