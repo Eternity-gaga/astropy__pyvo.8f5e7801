@@ -169,6 +169,20 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
     """
     Mixin for datalink functionallity for results classes.
     """
+
+    def _iter_datalinks_from_product_rows(self):
+        """yield datalinks from self's rows if they describe datalink-valued
+        products.
+        """
+        for row in self:
+            # TODO: we should be more careful about whitespace, case
+            # and perhaps more parameters in the following comparison
+            if self._guess_access_format(row) == DATALINK_MIME_TYPE:
+                access_url = self._guess_access_url(row)
+                if access_url is not None:
+                    yield DatalinkResults.from_result_url(
+                        access_url,
+                        original_row=row)
     def _iter_datalinks_from_dlblock(self, datalink_service):
         """yields datalinks from the current rows using a datalink
         service RESOURCE.
@@ -237,6 +251,29 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         if access_format:
             return access_format
 
+    def iter_datalinks(self):
+        """
+        Iterates over all datalinks in a DALResult.
+        """
+        # To reduce the number of calls to the Datalink service, multiple
+        # IDs are sent in batches. The appropriate batch size is not available
+        # as each service has its own criteria for determining the maximum
+        # number of IDs processed per request. To overcome this limitation,
+        # this method initially sends all the available IDs and if the
+        # response is partial, uses the size of the response as the batch
+        # size.
+        if not hasattr(self, '_datalink'):
+            try:
+                self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
+            except DALServiceError:
+                self._datalink = None
+
+        if self._datalink is None:
+            yield from self._iter_datalinks_from_product_rows()
+
+        else:
+            yield from self._iter_datalinks_from_dlblock(self._datalink)
+
     @staticmethod
     def _guess_access_url(row):
         """returns a guess for a URI to a data product in row.
@@ -262,43 +299,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
             ) or row.getbyucd("VOX:Image_AccessReference")
         if access_url:
             return access_url
-
-    def _iter_datalinks_from_product_rows(self):
-        """yield datalinks from self's rows if they describe datalink-valued
-        products.
-        """
-        for row in self:
-            # TODO: we should be more careful about whitespace, case
-            # and perhaps more parameters in the following comparison
-            if self._guess_access_format(row) == DATALINK_MIME_TYPE:
-                access_url = self._guess_access_url(row)
-                if access_url is not None:
-                    yield DatalinkResults.from_result_url(
-                        access_url,
-                        original_row=row)
-
-    def iter_datalinks(self):
-        """
-        Iterates over all datalinks in a DALResult.
-        """
-        # To reduce the number of calls to the Datalink service, multiple
-        # IDs are sent in batches. The appropriate batch size is not available
-        # as each service has its own criteria for determining the maximum
-        # number of IDs processed per request. To overcome this limitation,
-        # this method initially sends all the available IDs and if the
-        # response is partial, uses the size of the response as the batch
-        # size.
-        if not hasattr(self, '_datalink'):
-            try:
-                self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
-            except DALServiceError:
-                self._datalink = None
-
-        if self._datalink is None:
-            yield from self._iter_datalinks_from_product_rows()
-
-        else:
-            yield from self._iter_datalinks_from_dlblock(self._datalink)
 
 
 class DatalinkRecordMixin:
