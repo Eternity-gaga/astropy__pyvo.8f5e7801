@@ -179,16 +179,15 @@ class DALServiceError(DALProtocolError):
             try:
                 response = exc.response
             except AttributeError:
-                response = None
+                pass
             code = 0
             message = str(exc)
 
             # if there is a response, refine the error message
             if response is not None:
                 code = response.status_code
-                content_type = response.headers.get('content-type', None)
                 if content_type and 'text/plain' in content_type:
-                    message = '{} for {}'.format(response.text, url)
+                    pass
 
             # TODO votable handling
 
