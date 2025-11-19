@@ -55,7 +55,7 @@ class XmlUtils:
             The indented XML tree.
         """
         i = "\n" + level * "  "
-        j = "\n" + (level - 1) * "  "
+        j = "\n" + "  "
         if len(elem):
             if not elem.text or not elem.text.strip():
                 elem.text = i + "  "
