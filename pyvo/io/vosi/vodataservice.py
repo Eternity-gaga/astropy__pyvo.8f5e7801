@@ -948,6 +948,7 @@ class FKColumn(Element):
 
     @fromcolumn.setter
     def fromcolumn(self, fromcolumn):
+        """TODO: Implement this function"""
         self._fromcolumn = fromcolumn
 
     @xmlelement(name='targetColumn', plain=True, multiple_exc=W11)
