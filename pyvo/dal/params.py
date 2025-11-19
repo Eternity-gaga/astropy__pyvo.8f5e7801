@@ -40,6 +40,7 @@ registry = dict()
 
 def xtype(name):
     def decorate(cls):
+        """Register a converter class in the registry with the given xtype name"""
         registry[name] = cls
         return cls
     return decorate
