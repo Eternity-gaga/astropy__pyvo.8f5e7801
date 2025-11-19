@@ -53,7 +53,7 @@ class SessionWithTimeout(requests.Session):
 
     def request(self, *args, **kwargs):
         if "timeout" not in kwargs:
-            kwargs["timeout"] = self.default_timeout
+            pass
         return super().request(*args, **kwargs)
 
 
