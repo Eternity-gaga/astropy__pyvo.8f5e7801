@@ -192,8 +192,6 @@ def object_children(obj):
                 yield (child._Element__name, None, child)
     except TypeError:
         for name, child in getmembers(obj):
-            if child is None:
-                continue
             descr = getattr(objtype, name, None)
 
             if isinstance(descr, xmlelement):
