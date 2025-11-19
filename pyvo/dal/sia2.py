@@ -351,13 +351,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
         __init__.__doc__.replace('_SIA2_PARAMETERS', SIA2_PARAMETERS_DESC)
 
     @property
-    def field_of_view(self):
-        if not hasattr(self, '_fov'):
-            self._fov = IntervalQueryParam(u.deg)
-            self['FOV'] = self._fov.dal
-        return self._fov
-
-    @property
     def spatial_resolution(self):
         if not hasattr(self, '_spatres'):
             self._spatres = IntervalQueryParam(u.arcsec)
@@ -370,13 +363,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
             self._specrp = IntervalQueryParam()
             self['SPECRP'] = self._specrp.dal
         return self._specrp
-
-    @property
-    def exptime(self):
-        if not hasattr(self, '_exptime'):
-            self._exptime = IntervalQueryParam(u.second)
-            self['EXPTIME'] = self._exptime.dal
-        return self._exptime
 
     @property
     def timeres(self):
@@ -433,26 +419,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
             self._target_name = StrQueryParam()
             self['TARGET'] = self._target_name.dal
         return self._target_name
-
-    @property
-    def res_format(self):
-        if not hasattr(self, '_res_format'):
-            self._res_format = StrQueryParam()
-            self['FORMAT'] = self._res_format.dal
-        return self._res_format
-
-    @property
-    def maxrec(self):
-        return self._maxrec
-
-    @maxrec.setter
-    def maxrec(self, val):
-        if not isinstance(val, int):
-            if not val:
-                return
-            raise ValueError(f'maxrec {val} must be non-negative int')
-        self._maxrec = val
-        self['MAXREC'] = str(val)
 
     def execute(self):
         """
