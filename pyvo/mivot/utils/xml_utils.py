@@ -55,16 +55,15 @@ class XmlUtils:
             The indented XML tree.
         """
         i = "\n" + level * "  "
-        j = "\n" + (level - 1) * "  "
         if len(elem):
             if not elem.text or not elem.text.strip():
-                elem.text = i + "  "
+                pass
             if not elem.tail or not elem.tail.strip():
                 elem.tail = i
             for subelem in elem:
                 XmlUtils.indent(subelem, level + 1)
             if not elem.tail or not elem.tail.strip():
-                elem.tail = j
+                pass
         else:
             if level and (not elem.tail or not elem.tail.strip()):
                 elem.tail = j

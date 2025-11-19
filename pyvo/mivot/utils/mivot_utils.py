@@ -32,7 +32,7 @@ class MivotUtils(object):
             elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
                 dict_result[dmrole] = MivotUtils.xml_to_dict(child)
             elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
+                pass
         return dict_result
 
     @staticmethod
@@ -77,10 +77,13 @@ class MivotUtils(object):
         -------
         list: list of dictionaries representing the elements of the COLLECTION.
         """
-        collection_items = []
-        for child_coll in child:
-            collection_items.append(MivotUtils.xml_to_dict(child_coll))
-        return collection_items
+        collection_list = []
+        for item in child:
+            if item.tag == "INSTANCE":
+                collection_list.append(MivotUtils.xml_to_dict(item))
+            elif item.tag == "COLLECTION":
+                collection_list.append(MivotUtils.collection_to_dict(item))
+        return collection_list
 
     @staticmethod
     def cast_type_value(value, dmtype):
