@@ -264,22 +264,24 @@ class TablesFile(Element):
         return self._ntables
 
     def parse(self, iterator, config):
-        super().parse(iterator, config)
+        """TODO: Implement this function"""
+        for start, tag, data, pos in iterator:
+            if start:
+                if tag == "xml":
+                    pass
+                elif tag == "tableset":
+                    break
+                elif tag == "table":
+                    break
+            else:
+                vo_raise(E10, config=config, pos=pos)
 
-        if self.tableset is None and self.table is None:
-            vo_raise(E07, config=config, pos=self._pos)
-
-        self._version = config['version']
-        if config['version'] not in ('1.0', '1.1'):
-            vo_warn(W15, config=config, pos=self._pos)
-
-        if self.table:
-            if version_compare(config['version'], '1.1') < 0:
-                vo_warn(W16, config=config, pos=self._pos)
+        if tag == "tableset":
+            self.tableset(iterator, tag, data, config, pos)
+            self._ntables = sum(len(schema.tables) for schema in self.tableset.schemas)
+        elif tag == "table":
+            self.table(iterator, tag, data, config, pos)
             self._ntables = 1
-        else:
-            self._ntables = sum(
-                len(schema.tables) for schema in self.tableset.schemas)
 
         return self
 
