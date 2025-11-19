@@ -656,12 +656,6 @@ class AsyncTAPJob:
         self._session = use_session(session)
         self._update()
 
-    def __enter__(self):
-        """
-        Enters the context
-        """
-        return self
-
     def __exit__(self, exc_type, exc_val, exc_tb):
         """
         Exits the context. The job is silently deleted.
@@ -778,22 +772,6 @@ class AsyncTAPJob:
         self._update()
 
     @property
-    def quote(self):
-        """
-        estimated runtime
-        """
-        self._update()
-        return self._job.quote
-
-    @property
-    def owner(self):
-        """
-        job owner (if applicable)
-        """
-        self._update()
-        return self._job.ownerid
-
-    @property
     def query(self):
         """
         the job query
@@ -847,20 +825,6 @@ class AsyncTAPJob:
         return self._job.results
 
     @property
-    def result(self):
-        """
-        The job result if exists
-        """
-        try:
-            for r in self._job.results:
-                if r.id_ == 'result':
-                    return r
-
-            return self._job.results[0]
-        except IndexError:
-            return None
-
-    @property
     def result_uris(self):
         """
         a list of the last result uri's
@@ -893,19 +857,6 @@ class AsyncTAPJob:
         """
         self._update()
         return self._job.version
-
-    def run(self):
-        """
-        starts the job / change phase to RUN
-        """
-        try:
-            response = self._session.post(
-                '{}/phase'.format(self.url), data={"PHASE": "RUN"})
-            response.raise_for_status()
-        except requests.RequestException as ex:
-            raise DALServiceError.from_except(ex, self.url)
-
-        return self
 
     def abort(self):
         """
