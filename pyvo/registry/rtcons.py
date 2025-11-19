@@ -352,7 +352,7 @@ class Author(SubqueriedConstraint):
         self._fillers = {"auth": name}
 
 
-class Servicetype(Constraint):
+class Servicetype():
     """
     A constraint for for the availability of a certain kind of service
     on the result.
