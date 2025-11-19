@@ -264,9 +264,8 @@ class DALQuery(dict):
         """
         Raise if there was an error on http level.
         """
-        if self._ex:
-            e = self._ex
-            raise DALServiceError.from_except(e, self.queryurl)
+        if self._ex is not None:
+            raise DALServiceError.from_except(self._ex, self.queryurl)
 
     @property
     def queryurl(self):
