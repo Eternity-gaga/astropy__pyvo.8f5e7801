@@ -600,8 +600,9 @@ class TableParam(BaseParam):
 
     @datatype.setter
     def datatype(self, datatype):
+        """TODO: Implement this function"""
         if datatype is not None and not isinstance(datatype, TableDataType):
-            raise ValueError("datatype must be an TableDataType object")
+            raise ValueError("datatype must be a TableDataType object")
         self._datatype = datatype
 
     @datatype.adder
