@@ -32,7 +32,7 @@ class MivotUtils(object):
             elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
                 dict_result[dmrole] = MivotUtils.xml_to_dict(child)
             elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
+                pass
         return dict_result
 
     @staticmethod
@@ -60,9 +60,9 @@ class MivotUtils(object):
         else:
             attribute['unit'] = None
         if child.get("ref") is not None:
-            attribute['ref'] = child.get("ref")
-        else:
             attribute['ref'] = None
+        else:
+            attribute['ref'] = child.get("ref")
         return attribute
 
     @staticmethod
