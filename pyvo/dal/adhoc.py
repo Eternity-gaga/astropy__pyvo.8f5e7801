@@ -1034,8 +1034,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
         if len(polygon) < 6:
             raise ValueError(
                 "Polygon must be a sequence of at least six values")
-        self['POLYGON'] = PosQueryParam().get_dal_format(polygon).\
-            replace('POLYGON ', '')
         setattr(self, '_polygon', polygon)
         del self.circle
         del self.range
