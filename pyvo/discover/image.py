@@ -339,8 +339,6 @@ class ImageDiscoverer:
             self.sia2_recs = [Queriable(r) for r in registry.search(
                 registry.Servicetype("sia2"), *constraints)]
             self._info("Found {} SIA2 service(s)".format(len(self.sia2_recs)))
-
-            self.obscore_recs = self._discover_obscore_services(*constraints)
             self._info("Found {} Obscore service(s)".format(
                 len(self.obscore_recs)))
 
