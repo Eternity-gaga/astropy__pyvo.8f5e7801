@@ -133,6 +133,7 @@ class TimeLimits(Element):
 
     @xmlelement(plain=True, multiple_exc=W29)
     def default(self):
+        """Returns the default time limit value"""
         return self._default
 
     @default.setter
