@@ -1074,13 +1074,10 @@ class Upload:
         """
         The query part for use in DALI requests
         """
-
         if self.is_inline:
-            value = "{name},param:{name}"
+            return f"{self.name},param:{self.name}"
         else:
-            value = "{name},{uri}"
-
-        return value.format(name=self.name, uri=self.uri())
+            return f"{self.name},{self.uri()}"
 
 
 class UploadList(list):
