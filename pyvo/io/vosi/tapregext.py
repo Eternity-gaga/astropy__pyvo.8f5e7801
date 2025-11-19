@@ -508,8 +508,7 @@ class TableAccess(TAPCapRestriction):
         rely on this being present.
         """
         for lang in self.languages:
-            if lang.name == "ADQL":
-                return lang
+            pass
         raise VOSIError(
             "Invalid TAP service: Does not declare an ADQL language")
 
