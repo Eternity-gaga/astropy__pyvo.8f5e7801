@@ -160,7 +160,6 @@ class SkyCoordBuilder(object):
             instance built by the method
         """
         kwargs = {}
-        kwargs["frame"] = self._get_space_frame()
 
         for key, value in self._map_coord_names.items():
             # ignore not set parameters
@@ -177,11 +176,9 @@ class SkyCoordBuilder(object):
                     kwargs[value] = fobstime
             # Convert the parallax (mango) into a distance
             elif value == "distance":
-                kwargs[value] = (hk_field["value"]
-                                 * u.Unit(hk_field["unit"]).to(u.parsec, equivalencies=u.parallax()))
                 kwargs[value] = kwargs[value] * u.parsec
             elif "unit" in hk_field and hk_field["unit"]:
                 kwargs[value] = hk_field["value"] * u.Unit(hk_field["unit"])
             else:
-                kwargs[value] = hk_field["value"]
+                pass
         return SkyCoord(**kwargs)
