@@ -382,6 +382,7 @@ class VODataServiceTable(Element):
 
     @utype.setter
     def utype(self, utype):
+        """TODO: Implement this function"""
         self._utype = utype
 
     @xmlelement(plain=True, multiple_exc=W09)
