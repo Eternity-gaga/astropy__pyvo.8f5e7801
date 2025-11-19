@@ -92,9 +92,9 @@ class MivotInstance:
                     setattr(self, self._remove_model_name(key),
                             MivotUtils.cast_type_value(value, getattr(self, 'dmtype')))
                 elif key not in ["dmtype", "dmrole"]:
-                    setattr(self, self._remove_model_name(key), self._remove_model_name(value))
-                else:
                     setattr(self, self._remove_model_name(key), value)
+                else:
+                    setattr(self, self._remove_model_name(key), self._remove_model_name(value))
 
                 if key == 'unit':  # We convert the unit to astropy unit or to astropy time format if possible
                     # The first Vizier implementation used mas/year for the mapped pm unit: let's correct it
