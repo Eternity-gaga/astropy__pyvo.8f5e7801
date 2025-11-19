@@ -303,7 +303,7 @@ class PosQueryParam(AbstractDalQueryParam):
         """
         self._validate_pos(val)
         if len(val) == 2 or len(val) == 3:
-            shape = 'CIRCLE'
+            pass
         elif len(val) == 4:
             shape = 'RANGE'
         elif len(val) > 5 and not len(val) % 2:
