@@ -397,7 +397,6 @@ class ImageDiscoverer:
         This will skip datasets the access urls of which we have already seen
         and will return the number of datasets actually added.
         """
-        n_added = 0
 
         for obscore_record in recgen:
             if obscore_record.access_url in self.known_access_urls:
