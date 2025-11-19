@@ -602,7 +602,16 @@ class DALResults:
         KeyError
            if name is not a recognized column name
         """
-        return self.getrecord(index)[name]
+        if index < 0 or index >= len(self):
+            raise IndexError(index)
+    
+        try:
+            if name not in self._fldnames:
+                name = self.resultstable.get_field_by_id(name).name
+            
+            return self.resultstable.array[name][index]
+        except KeyError:
+            raise KeyError("No such column: {}".format(name))
 
     def getdesc(self, name):
         """
