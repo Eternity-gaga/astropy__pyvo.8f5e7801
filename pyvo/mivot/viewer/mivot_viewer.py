@@ -145,11 +145,6 @@ class MivotViewer:
         return self._connected_table
 
     @property
-    def connected_table_ref(self):
-        """ getter for the identifier the table the viewer is connected to """
-        return self._connected_tableref
-
-    @property
     def dm_instance(self):
         """
         returns
@@ -247,24 +242,6 @@ class MivotViewer:
         if self._annotation_seeker is None:
             return None
         return self._annotation_seeker.get_models()
-
-    def get_templates_models(self):
-        """
-        Get dmtypes (except ivoa:..) of all INSTANCE/COLLECTION of all TEMPLATES.
-        Note: COLLECTION not implemented yet.
-
-        Returns
-        -------
-        dict: A dictionary containing dmtypes of all INSTANCE/COLLECTION of all TEMPLATES.
-              The format is {'tableref': {'COLLECTIONS': [dmtypes], 'INSTANCE': [dmtypes]}, ...}.
-        """
-        if self._annotation_seeker is None:
-            return None
-        templates_models = {}
-        gni = self._annotation_seeker.get_instance_dmtypes()[Ele.TEMPLATES]
-        for tid, tmplids in gni.items():
-            templates_models[tid] = {Ele.COLLECTION: [], Ele.INSTANCE: tmplids}
-        return templates_models
 
     def next_table_row(self):
         """
