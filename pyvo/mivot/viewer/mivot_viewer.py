@@ -446,15 +446,20 @@ class MivotViewer:
         """
         Set the mapping block found in the resource and set the annotation_seeker
         """
-        if NoMapping.search(self._resource.mivot_block.content):
-            raise MappingError("Mivot block is not found")
-        # The namespace should be removed
-        self._mapping_block = (
-            etree.fromstring(self._resource.mivot_block.content
-                            .replace('xmlns="http://www.ivoa.net/xml/mivot"', '')
-                            .replace("xmlns='http://www.ivoa.net/xml/mivot'", '')))
+        if not hasattr(self, '_resource') or self._resource is None:
+            raise MivotError("Resource not set - cannot find mapping block")
+    
+        # Find the first annotation block in the resource
+        for annotation in self._resource.annotations:
+            if annotation.original_tagname_ == 'ANNOTATION':
+                self._mapping_block = annotation
+                break
+    
+        if self._mapping_block is None:
+            raise MappingError("No mapping block found in the VOTable resource")
+    
+        # Initialize the annotation seeker with the found mapping block
         self._annotation_seeker = AnnotationSeeker(self._mapping_block)
-        logging.info("Mapping block found")
 
     def _squash_join_and_references(self):
         """
