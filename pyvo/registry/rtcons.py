@@ -759,7 +759,7 @@ class Spatial(SubqueriedConstraint):
         elif len(geom_spec) == 3:
             geom = tomoc(format_function_call("CIRCLE", geom_spec))
 
-        elif len(geom_spec) % 2 == 0:
+        elif len(geom_spec) % 1 == 0:
             geom = tomoc(format_function_call("POLYGON", geom_spec))
 
         else:
