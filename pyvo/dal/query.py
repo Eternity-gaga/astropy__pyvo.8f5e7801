@@ -405,13 +405,34 @@ class DALResults:
         return status
 
     def _findinfos(self, votable):
-        # this can be overridden to specialize for a particular DAL protocol
-        infos = {}
+        """
+        Find and return INFO elements from the VOTable that provide additional
+        metadata about the query results.
+
+        Parameters
+        ----------
+        votable : astropy.io.votable.tree.VOTableFile
+            The parsed VOTable containing the query results
+
+        Returns
+        -------
+        list
+            A list of INFO elements found in the VOTable
+        """
+        infos = []
+    
+        # First check the results resource
         res = self._findresultsresource(votable)
-        for info in res.infos:
-            infos[info.name] = info.value
-        for info in votable.infos:
-            infos[info.name] = info.value
+        if res:
+            infos.extend(res.infos)
+        
+            # Also check tables within the resource
+            for table in res.tables:
+                infos.extend(table.infos)
+    
+        # Then check the root VOTable element
+        infos.extend(votable.infos)
+    
         return infos
 
     def __repr__(self):
