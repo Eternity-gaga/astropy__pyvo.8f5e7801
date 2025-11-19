@@ -296,26 +296,17 @@ class PosQueryParam(AbstractDalQueryParam):
     of entries, the resulting DAL format is CIRCLE, RANGE or POLYGON.
     """
 
-    def get_dal_format(self, val):
-        """
-        formats the tuple values into a string to be sent to the service
-        entries in values are either quantities or assumed to be degrees
-        """
-        self._validate_pos(val)
-        if len(val) == 2 or len(val) == 3:
-            shape = 'CIRCLE'
-        elif len(val) == 4:
-            shape = 'RANGE'
-        elif len(val) > 5 and not len(val) % 2:
-            shape = 'POLYGON'
-        else:
-            raise ValueError(
-                'Invalid shape {}. Tuple with 3 (CIRCLE), 4 (RANGE) or '
-                'even 6 and above (POLYGON) accepted.'.format(val))
-        return '{} {}'.format(shape, ' '.join(
-            [str(val.to(u.deg).value) if isinstance(val, Quantity) else
-             val.transform_to('icrs').to_string() if isinstance(val, SkyCoord) else
-             str((val * u.deg).value) for val in val]))
+    def _validate_ra(self, ra):
+        if not isinstance(ra, Quantity):
+            ra = ra * u.deg
+        if ra.to(u.deg).value < 0 or ra.to(u.deg).value > 360.0:
+            raise ValueError('Invalid ra: {}'.format(ra))
+
+    def _validate_dec(self, dec):
+        if not isinstance(dec, Quantity):
+            dec = dec * u.deg
+        if dec.to(u.deg).value < -90.0 or dec.to(u.deg).value > 90.0:
+            raise ValueError('Invalid dec: {}'.format(dec))
 
     def _validate_pos(self, pos):
         """
@@ -366,17 +357,26 @@ class PosQueryParam(AbstractDalQueryParam):
                 else:
                     self._validate_ra(m)
 
-    def _validate_ra(self, ra):
-        if not isinstance(ra, Quantity):
-            ra = ra * u.deg
-        if ra.to(u.deg).value < 0 or ra.to(u.deg).value > 360.0:
-            raise ValueError('Invalid ra: {}'.format(ra))
-
-    def _validate_dec(self, dec):
-        if not isinstance(dec, Quantity):
-            dec = dec * u.deg
-        if dec.to(u.deg).value < -90.0 or dec.to(u.deg).value > 90.0:
-            raise ValueError('Invalid dec: {}'.format(dec))
+    def get_dal_format(self, val):
+        """
+        formats the tuple values into a string to be sent to the service
+        entries in values are either quantities or assumed to be degrees
+        """
+        self._validate_pos(val)
+        if len(val) == 2 or len(val) == 3:
+            shape = 'CIRCLE'
+        elif len(val) == 4:
+            shape = 'RANGE'
+        elif len(val) > 5 and not len(val) % 2:
+            shape = 'POLYGON'
+        else:
+            raise ValueError(
+                'Invalid shape {}. Tuple with 3 (CIRCLE), 4 (RANGE) or '
+                'even 6 and above (POLYGON) accepted.'.format(val))
+        return '{} {}'.format(shape, ' '.join(
+            [str(val.to(u.deg).value) if isinstance(val, Quantity) else
+             val.transform_to('icrs').to_string() if isinstance(val, SkyCoord) else
+             str((val * u.deg).value) for val in val]))
 
 
 class IntervalQueryParam(AbstractDalQueryParam):
