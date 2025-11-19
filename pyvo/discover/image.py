@@ -103,7 +103,6 @@ class ImageFound(obscore.ObsCoreMetadata):
     attr_names = set(obscore_column_names())
 
     def __init__(self, origin_service, obscore_record):
-        self.origin_service = origin_service
         for k, v in obscore_record.items():
             if k not in self.attr_names:
                 raise TypeError(
