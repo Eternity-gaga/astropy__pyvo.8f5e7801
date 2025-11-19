@@ -539,6 +539,7 @@ class SSAQuery(DALQuery):
 
     @format.deleter
     def format(self):
+        """Delete the format constraint from the query"""
         delattr(self, "_format")
         del self["FORMAT"]
 
