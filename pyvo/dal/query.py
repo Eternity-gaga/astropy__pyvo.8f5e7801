@@ -1026,11 +1026,6 @@ class Upload:
             if theres no valid local resource
         """
 
-        if not self.is_inline:
-            raise ValueError(
-                "Upload {name} doesn't refer to a local resource".format(
-                    name=self.name))
-
         # astropy table
         if isinstance(self._content, Table):
             from io import BytesIO
