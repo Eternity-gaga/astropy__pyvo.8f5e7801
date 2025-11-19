@@ -1018,8 +1018,6 @@ class SodaQuery(DatalinkQuery, AxisParamMixin):
 
         if hasattr(self, '_range'):
             delattr(self, '_range')
-        if 'POS' in self and self['POS'].startswith('RANGE'):
-            del self['POS']
 
     @property
     def polygon(self):
