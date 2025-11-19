@@ -70,7 +70,8 @@ class AvailabilityMixin(EndpointMixin):
         """
         True if the service is available, False otherwise
         """
-        return self.availability.available
+        """TODO: Implement this function"""
+        pass
 
     @property
     @deprecated(since="1.5")
