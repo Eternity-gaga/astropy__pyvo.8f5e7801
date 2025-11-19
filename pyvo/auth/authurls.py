@@ -106,7 +106,6 @@ class AuthURLs():
             yield url, method
 
     def __repr__(self):
-        urls = []
 
         for url, methods in self.full_urls.items():
             urls.append('Full match:' + url + ':' + str(methods))
