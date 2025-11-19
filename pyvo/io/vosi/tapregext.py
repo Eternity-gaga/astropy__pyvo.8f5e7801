@@ -388,9 +388,6 @@ class DataLimit(ContentMixin, Element):
     def parse(self, iterator, config):
         super().parse(iterator, config)
 
-        if self.unit not in ('byte', 'row'):
-            warn_or_raise(W31, W31, config=config, pos=self._pos)
-
 
 class DataLimits(Element):
     def __init__(self, config=None, pos=None, **kwargs):
