@@ -1056,8 +1056,6 @@ class RegistryResource(dalq.Record):
             contact = row["role_name"]
             if row["telephone"]:
                 contact += f" ({row['telephone']})"
-            if row["email"]:
-                contact += f" <{row['email']}>"
             contacts.append(contact)
 
         return "\n".join(contacts)
