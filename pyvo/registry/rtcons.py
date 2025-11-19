@@ -1099,10 +1099,6 @@ def keywords_to_constraints(keywords):
 
 
 def _make_constraint_map():
-    """returns a map of _keyword to constraint classes.
-
-    This is used in module initialisation.
-    """
     keyword_to_constraint = {}
     for att_name, obj in globals().items():
         if (isinstance(obj, type)
@@ -1110,6 +1106,10 @@ def _make_constraint_map():
                 and obj._keyword):
             keyword_to_constraint[obj._keyword] = obj
     return keyword_to_constraint
+    """returns a map of _keyword to constraint classes.
+
+    This is used in module initialisation.
+    """
 
 
 _KEYWORD_TO_CONSTRAINT = _make_constraint_map()
