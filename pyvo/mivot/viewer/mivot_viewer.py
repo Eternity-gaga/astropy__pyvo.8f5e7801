@@ -282,8 +282,9 @@ class MivotViewer:
         """
         Rewind the table iterator on the table the veizer is connected with.
         """
-        if self._table_iterator:
+        if self._table_iterator is not None:
             self._table_iterator.rewind()
+        self._current_data_row = None
 
     def get_first_instance_dmtype(self, tableref=None):
         """
@@ -398,7 +399,6 @@ class MivotViewer:
         for ele in XPath.x_path(templates_copy, ".//ATTRIBUTE"):
             ref = ele.get(Att.ref)
             if ref is not None and ref != Constant.NOT_SET and Constant.COL_INDEX in ele.attrib:
-                index = ele.attrib[Constant.COL_INDEX]
                 ele.attrib[Att.value] = str(self._current_data_row[int(index)])
         return templates_copy
 
