@@ -290,9 +290,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
         for bb in _tolist(band):
             self.band.add(bb)
 
-        for tt in _tolist(time):
-            self.time.add(tt)
-
         for pp in _tolist(pol):
             self.pol.add(pp)
 
@@ -325,9 +322,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
 
         for dt in _tolist(data_type):
             self.data_type.add(dt)
-
-        for cal in _tolist(calib_level):
-            self.calib_level.add(cal)
 
         for tt in _tolist(target_name):
             self.target_name.add(tt)
