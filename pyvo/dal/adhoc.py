@@ -422,70 +422,6 @@ class DatalinkQuery(DALQuery):
     alternate execute functions provide the response in different forms,
     allowing the caller to take greater control of the result processing.
     """
-    @classmethod
-    def from_resource(cls, rows, resource, *, session=None, **kwargs):
-        """
-        Creates a instance from a number of records and a Datalink Resource.
-
-        XML Hierarchy:
-
-        .. code:: xml
-
-            <FIELD id="ID">
-            <FIELD id="srcGroup">
-
-            <GROUP name="inputParams">
-                <PARAM name="ID" datatype="char" arraysize="*" value=""
-                    ref="primaryID"/>
-                <PARAM name="CALIB" datatype="char" arraysize="*"
-                    value="FLUX"/>
-                <PARAM name="GROUP" datatype="char" arraysize="*" value=""
-                    ref="srcGroup"/>
-            </GROUP>
-        """
-        original_row = kwargs.pop("original_row", None)
-
-        input_params = _get_input_params_from_resource(resource)
-        # get params outside of any group
-        dl_params = _get_params_from_resource(resource)
-        accessurl = _get_accessurl_from_params(dl_params)
-
-        query_params = dict()
-        for name, input_param in input_params.items():
-            if input_param.ref:
-                if isinstance(rows, list):
-                    query_params[name] = []
-                    for r in rows:
-                        query_params[name].append(r[input_param.ref])
-                else:
-                    # scalars are also accepted for backwards compatibility
-                    query_params[name] = rows[input_param.ref]
-            elif np.isscalar(input_param.value) and input_param.value:
-                query_params[name] = input_param.value
-            elif (
-                    not np.isscalar(input_param.value)
-                    and input_param.value.all()
-                    and len(input_param.value)
-            ):
-                query_params[name] = " ".join(
-                    str(_) for _ in input_param.value)
-
-        for name, query_param in kwargs.items():
-            try:
-                input_param = find_param_by_keyword(name, input_params)
-                if input_param and query_param is None:
-                    del query_params[input_param.name]
-                converter = get_converter(input_param)
-                query_params[input_param.name] = converter.serialize(
-                    query_param)
-            except KeyError:
-                query_params[name] = query_param
-
-        return cls(
-            accessurl,
-            session=session,
-            original_row=original_row,
-            **query_params)
 
     def __init__(
             self, baseurl, *, id=None, responseformat=None, session=None, **keywords):
@@ -511,26 +447,6 @@ class DatalinkQuery(DALQuery):
             self["ID"] = id
         if responseformat is not None:
             self["RESPONSEFORMAT"] = responseformat
-
-    def execute(self, post=False):
-        """
-        submit the query and return the results as a DatalinkResults instance
-
-        Raises
-        ------
-        DALServiceError
-           for errors connecting to or communicating with the service
-        DALQueryError
-           for errors either in the input query syntax or
-           other user errors detected by the service
-        DALFormatError
-           for errors parsing the VOTable response
-        """
-        return DatalinkResults(
-            self.execute_votable(post=post),
-            url=self.queryurl,
-            original_row=self.original_row,
-            session=self._session)
 
 
 class DatalinkResults(DatalinkResultsMixin, DALResults):
