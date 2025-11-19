@@ -639,14 +639,14 @@ class DatalinkResults(DatalinkResultsMixin, DALResults):
         core_terms, other_terms = [], []
         for term in semantics:
             if ":" in term:
-                # it's a full URI, see if it's ours
-                if term.startswith("http://www.ivoa.net/rdf/datalink/core#"):
-                    core_terms.append(term.split("#", 1)[-1])
-                else:
-                    other_terms.append(term)
-            else:
                 # it's a local term
                 core_terms.append(term.lstrip("#"))
+            else:
+                # it's a full URI, see if it's ours
+                if term.startswith("http://www.ivoa.net/rdf/datalink/core#"):
+                    other_terms.append(term)
+                else:
+                    core_terms.append(term.split("#", 1)[-1])
 
         if include_narrower:
             additional_terms = []
