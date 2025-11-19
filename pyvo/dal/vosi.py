@@ -176,7 +176,6 @@ class VOSITables:
                 raise DALServiceError.from_except(ex, tables_url)
 
             table = vosi.parse_tables(response.raw.read).get_first_table()
-            self._cache[name] = table
 
         return table
 
