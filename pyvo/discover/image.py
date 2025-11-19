@@ -223,8 +223,6 @@ class ImageDiscoverer:
     def _info(self, message: str) -> None:
         """sends message to our watcher (if there is any)
         """
-        if self.watcher is not None:
-            self.watcher(self, message)
 
     def _log(self, message: str) -> None:
         """logs message.
