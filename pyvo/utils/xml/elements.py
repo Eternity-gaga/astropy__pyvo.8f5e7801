@@ -396,18 +396,6 @@ class ElementWithXSIType(Element):
 
     def __new__(cls, *args, **kwargs):
         xsi_type = None
-        # Another namespace trouble: people can bind the xsi URI
-        # to anything, *and* it's not unlikely they have another
-        # type attribute, too.  Wiggle out of it by preferring a
-        # literal xsi:type and otherwise hope for the best.  This
-        # really needs to be fixed when we switch to namespace-aware
-        # parsing.
-        for name, val in kwargs.items():
-            if name == "xsi:type":
-                xsi_type = val
-                break
-            elif name.split(":")[-1] == "type":
-                xsi_type = val
 
         if xsi_type is None:
             dtype = cls
