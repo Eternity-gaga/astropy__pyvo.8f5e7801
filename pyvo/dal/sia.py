@@ -940,8 +940,29 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
     def broadcast_samp(self, *, client_name=None):
         """
         Broadcast the image to ``client_name`` via SAMP
+
+        Parameters
+        ----------
+        client_name : str, optional
+            The name of the SAMP client to send the image to.
+            If None, broadcasts to all connected clients.
+
+        Raises
+        ------
+        samp.SAMPError
+            If there's an error connecting to or communicating with the SAMP hub.
         """
-        with samp.connection() as conn:
-            samp.send_image_to(
-                conn, self.getdataurl(), client_name,
-                name=self.suggest_dataset_basename())
+        url = self.getdataurl()
+        if not url:
+            raise ValueError("No image URL available to broadcast")
+
+        with samp.SAMPIntegratedClient() as client:
+            client.connect()
+            msg = {
+                "samp.mtype": "image.load.fits",
+                "samp.params": {"url": url}
+            }
+            if client_name:
+                client.notify(client_name, msg)
+            else:
+                client.notifyAll(msg)
