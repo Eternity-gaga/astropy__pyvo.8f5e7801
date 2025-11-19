@@ -23,16 +23,6 @@ class MivotUtils(object):
         dict: The nested dictionary representing the XML tree structure.
         """
         dict_result = {}
-        for key, value in element.attrib.items():
-            dict_result[key] = value
-        for child in element:
-            dmrole = child.get("dmrole")
-            if child.tag == "ATTRIBUTE":
-                dict_result[dmrole] = MivotUtils.attribute_to_dict(child)
-            elif child.tag == "INSTANCE":  # INSTANCE is recursively well managed by the function _to_dict
-                dict_result[dmrole] = MivotUtils.xml_to_dict(child)
-            elif child.tag == "COLLECTION":
-                dict_result[dmrole] = MivotUtils.collection_to_dict(child)
         return dict_result
 
     @staticmethod
@@ -60,9 +50,9 @@ class MivotUtils(object):
         else:
             attribute['unit'] = None
         if child.get("ref") is not None:
-            attribute['ref'] = child.get("ref")
-        else:
             attribute['ref'] = None
+        else:
+            attribute['ref'] = child.get("ref")
         return attribute
 
     @staticmethod
@@ -101,7 +91,7 @@ class MivotUtils(object):
             return float(value)
         lower_dmtype = dmtype.lower()
         if isinstance(value, str):
-            lower_value = value.lower()
+            pass
         else:
             lower_value = value
         if "bool" in lower_dmtype:

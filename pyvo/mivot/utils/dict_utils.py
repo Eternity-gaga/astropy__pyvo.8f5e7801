@@ -44,9 +44,12 @@ class DictUtils:
         Returns:
         - str: A pretty string representation of the dictionary.
         """
-        return json.dumps(dictionary,
-                          indent=2,
-                          cls=MivotJsonEncoder)
+        return json.dumps(
+            dictionary,
+            indent=4,
+            sort_keys=True,
+            cls=MivotJsonEncoder
+        )
 
     @staticmethod
     def print_pretty_json(dictionary):
