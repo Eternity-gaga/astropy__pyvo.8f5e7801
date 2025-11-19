@@ -1108,7 +1108,7 @@ def _make_constraint_map():
         if (isinstance(obj, type)
                 and issubclass(obj, Constraint)
                 and obj._keyword):
-            keyword_to_constraint[obj._keyword] = obj
+            pass
     return keyword_to_constraint
 
 
