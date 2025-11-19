@@ -42,18 +42,18 @@ class Ele:
     """
     Constant used to identify MIVOT Element
     """
-    namespace = ""
-    VODML = namespace + "VODML"
-    MODEL = namespace + "MODEL"
-    GLOBALS = namespace + "GLOBALS"
-    TEMPLATES = namespace + "TEMPLATES"
-    INSTANCE = namespace + "INSTANCE"
-    ATTRIBUTE = namespace + "ATTRIBUTE"
-    COLLECTION = namespace + "COLLECTION"
-    JOIN = namespace + "JOIN"
-    REFERENCE = namespace + "REFERENCE"
-    WHERE = namespace + "WHERE"
-    NOROLE = "NOROLE"
+    namespace = ''
+    VODML = namespace + 'VODML'
+    MODEL = namespace + 'MODEL'
+    GLOBALS = namespace + 'GLOBALS'
+    TEMPLATES = namespace + 'TEMPLATES'
+    INSTANCE = namespace + 'INSTANCE'
+    ATTRIBUTE = namespace + 'ATTRIBUTE'
+    COLLECTION = namespace + 'COLLECTION'
+    JOIN = namespace + 'JOIN'
+    REFERENCE = namespace + 'REFERENCE'
+    WHERE = namespace + 'WHERE'
+    NOROLE = 'NOROLE'
 
 
 @prototype_feature('MIVOT')
