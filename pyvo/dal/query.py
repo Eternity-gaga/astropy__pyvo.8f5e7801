@@ -659,7 +659,7 @@ class DALResults:
         return Cursor(self)
 
 
-class Record(Mapping):
+class Record():
     """
     one record from a DAL query result.  The column values are accessible
     as dictionary items.  It also provides special added functions for
