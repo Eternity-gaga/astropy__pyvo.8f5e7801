@@ -144,11 +144,6 @@ class xmlelement(property):
             fget, self.fset, self.fdel, self.fadd, self.fformat, self.__doc__,
             self.name, self.ns, self.plain, self.cls, self.multiple_exc)
 
-    def setter(self, fset):
-        return self.__class__(
-            self.fget, fset, self.fdel, self.fadd, self.fformat, self.__doc__,
-            self.name, self.ns, self.plain, self.cls, self.multiple_exc)
-
     def deleter(self, fdel):
         return type(self)(
             self.fget, self.fset, fdel, self.fadd, self.fformat, self.__doc__,
