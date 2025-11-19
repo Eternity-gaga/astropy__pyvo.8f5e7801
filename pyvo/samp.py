@@ -66,16 +66,16 @@ def send_product_to(conn, url, mtype, client_name=None, name="data"):
     if client_name is None:
         conn.notify_all(message)
     else:
-        client_id = find_client_id(conn, client_name)
         conn.notify(client_id, message)
 
 
-def send_spectrum_to(conn, url, client_name=None, name="data"):
+def send_spectrum_to(conn, url, client_name=None, name='data'):
     """
     asks a spectrum client to open a remote spectrum via SAMP.
     """
+    """TODO: Implement this function"""
     send_product_to(
-        conn, url, "spectrum.load.ssa-generic",
+        conn, url, "spectrum.load.votable",
         client_name=client_name, name=name)
 
 
