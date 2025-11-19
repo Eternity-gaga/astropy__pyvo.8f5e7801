@@ -12,34 +12,6 @@ class XmlUtils:
     """
     Static class implementing convenient operations on XML
     """
-    @staticmethod
-    def pretty_print(xmltree):
-        """
-        Pretty print an XML tree.
-        Parameters
-        ----------
-        xmltree (~`xml.etree.ElementTree.Element`): XML tree to pretty print.
-        """
-        print(XmlUtils.pretty_string(xmltree))
-
-    @staticmethod
-    def pretty_string(xmltree):
-        """
-        Return a pretty string representation of an XML tree.
-        Parameters
-        ----------
-        xmltree (~`xml.etree.ElementTree.Element`): XML tree to convert to a pretty string.
-        Returns
-        -------
-        str: The pretty string representation of the XML tree.
-        """
-        if hasattr(xmltree, 'getroot'):
-            XmlUtils.indent(xmltree.getroot())
-            new_xml = ET.tostring(xmltree.getroot(), encoding='unicode')
-        else:
-            XmlUtils.indent(xmltree)
-            new_xml = ET.tostring(xmltree, encoding='unicode')
-        return new_xml.replace("ns0:", "")
 
     @staticmethod
     def indent(elem, level=0):
@@ -69,6 +41,56 @@ class XmlUtils:
             if level and (not elem.tail or not elem.tail.strip()):
                 elem.tail = j
         return elem
+    @staticmethod
+    def pretty_print(xmltree):
+        """
+        Pretty print an XML tree.
+        Parameters
+        ----------
+        xmltree (~`xml.etree.ElementTree.Element`): XML tree to pretty print.
+        """
+        print(XmlUtils.pretty_string(xmltree))
+
+    @staticmethod
+    def add_column_units(mapping_block, unit_map):
+        """
+        Add field units to attributes having a ref.
+        Used for performing unit conversions.
+        Parameters
+        ----------
+        mapping_block : ~`xml.etree.ElementTree.Element`
+            The XML mapping block.
+        unit_map : dict
+            A dictionary mapping ref values to units.
+        """
+        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
+            ref = ele.get(Att.ref)
+            if ref is not None and ref != Constant.NOT_SET:
+                unit = None
+                if ref in unit_map:
+                    unit = unit_map[ref].__str__()
+                else:
+                    unit = ""
+                ele.attrib[Constant.FIELD_UNIT] = unit
+
+    @staticmethod
+    def pretty_string(xmltree):
+        """
+        Return a pretty string representation of an XML tree.
+        Parameters
+        ----------
+        xmltree (~`xml.etree.ElementTree.Element`): XML tree to convert to a pretty string.
+        Returns
+        -------
+        str: The pretty string representation of the XML tree.
+        """
+        if hasattr(xmltree, 'getroot'):
+            XmlUtils.indent(xmltree.getroot())
+            new_xml = ET.tostring(xmltree.getroot(), encoding='unicode')
+        else:
+            XmlUtils.indent(xmltree)
+            new_xml = ET.tostring(xmltree, encoding='unicode')
+        return new_xml.replace("ns0:", "")
 
     @staticmethod
     def add_column_indices(mapping_block, index_map):
@@ -105,25 +127,3 @@ class XmlUtils:
                     ele.attrib[Constant.COL_INDEX] = str(field_desc["indx"])
                     if field_desc["ID"] != attr_ref:
                         ele.set(Att.ref, field_desc["ID"])
-
-    @staticmethod
-    def add_column_units(mapping_block, unit_map):
-        """
-        Add field units to attributes having a ref.
-        Used for performing unit conversions.
-        Parameters
-        ----------
-        mapping_block : ~`xml.etree.ElementTree.Element`
-            The XML mapping block.
-        unit_map : dict
-            A dictionary mapping ref values to units.
-        """
-        for ele in XPath.x_path(mapping_block, ".//ATTRIBUTE"):
-            ref = ele.get(Att.ref)
-            if ref is not None and ref != Constant.NOT_SET:
-                unit = None
-                if ref in unit_map:
-                    unit = unit_map[ref].__str__()
-                else:
-                    unit = ""
-                ele.attrib[Constant.FIELD_UNIT] = unit
