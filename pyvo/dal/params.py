@@ -159,8 +159,6 @@ class Point(Number):
     def __init__(self, param):
         try:
             arraysize = int(param.arraysize)
-            if arraysize != 2:
-                raise DALServiceError('Point arraysize must be 2')
         except ValueError:
             raise DALServiceError('Point arraysize must be 2')
 
