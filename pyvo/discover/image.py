@@ -457,17 +457,6 @@ class ImageDiscoverer:
                 " constraint")
             return
 
-        # we don't do a for loop here because we want to react to changes
-        # in self.sia1_recs
-        while self.sia1_recs:
-            rec = self.sia1_recs.pop()
-            try:
-                self._query_one_sia1(rec)
-            except Exception as msg:
-                self._log(f"SIA1 {rec.ivoid} skipped: {msg}")
-                self.failed_services += 1
-            self.already_queried += 1
-
     def _query_one_sia2(self, rec: Queriable):
         """runs our query against a SIA2 capability of rec.
         """
