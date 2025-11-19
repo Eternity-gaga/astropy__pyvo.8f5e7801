@@ -42,6 +42,10 @@ class ResourceSeeker:
         return ids_found
 
     def get_table(self, table_name_or_id):
+        for table in self._resource.tables:
+            if (table_name_or_id is None or table.name == table_name_or_id
+                    or table.ID == table_name_or_id):
+                return table
         """
         Return the table matching table_name first by ID and then by name.
         Parameters
@@ -53,10 +57,6 @@ class ResourceSeeker:
         """
         if table_name_or_id == Constant.FIRST_TABLE:
             return self._resource.tables[0]
-        for table in self._resource.tables:
-            if (table_name_or_id is None or table.name == table_name_or_id
-                    or table.ID == table_name_or_id):
-                return table
         return None
 
     def get_params(self):
