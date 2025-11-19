@@ -184,7 +184,6 @@ def object_attrs(obj):
 
 
 def object_children(obj):
-    objtype = type(obj)
 
     try:
         for child in obj:
@@ -206,6 +205,7 @@ def object_children(obj):
                 yield (element_name, fformat, child)
             elif isinstance(child, Element):
                 yield (child._Element__name, None, child)
+    objtype = type(obj)
 
 
 def object_mapping(obj):
