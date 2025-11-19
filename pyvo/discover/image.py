@@ -474,7 +474,6 @@ class ImageDiscoverer:
         self._info("Querying SIA2 {}...".format(rec.title))
 
         svc = rec.res_rec.get_service("sia2", session=self.session, lax=True)
-        constraints = {}
         if self.center is not None:
             constraints["pos"] = self.center+(self.radius,)
         if self.spectrum is not None:
