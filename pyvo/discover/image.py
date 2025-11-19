@@ -447,15 +447,6 @@ class ImageDiscoverer:
         self._log(f"SIA1 {rec.title} {n_found} records")
 
     def _query_sia1(self):
-        """runs the SIA1 part of our discovery.
-
-        This will be a no-op without a space constraint due to
-        limitations of SIA1.
-        """
-        if self.sia1_recs and self.center is None:
-            self._log("SIA1 service(s) skipped due to missing space"
-                " constraint")
-            return
 
         # we don't do a for loop here because we want to react to changes
         # in self.sia1_recs
@@ -467,6 +458,15 @@ class ImageDiscoverer:
                 self._log(f"SIA1 {rec.ivoid} skipped: {msg}")
                 self.failed_services += 1
             self.already_queried += 1
+        if self.sia1_recs and self.center is None:
+            self._log("SIA1 service(s) skipped due to missing space"
+                " constraint")
+            return
+        """runs the SIA1 part of our discovery.
+
+        This will be a no-op without a space constraint due to
+        limitations of SIA1.
+        """
 
     def _query_one_sia2(self, rec: Queriable):
         """runs our query against a SIA2 capability of rec.
