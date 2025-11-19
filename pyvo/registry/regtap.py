@@ -354,15 +354,29 @@ class _BrowserService:
     """
 
     def __init__(self, access_url, capability_description=None):
-        self.baseurl = access_url
+        """
+        Parameters
+        ----------
+        access_url : str
+            The URL to open in the browser
+        capability_description : str, optional
+            Description of what this browser service provides
+        """
+        self.access_url = access_url
         self.capability_description = capability_description
 
     def __repr__(self):
-        return f"BrowserService(baseurl : '{self.baseurl}', description : '{self.capability_description}')"
+        return (f"<_BrowserService(access_url={self.access_url!r}, "
+                f"capability_description={self.capability_description!r})>")
 
     def search(self):
+        """Open the service URL in the default web browser.
+        
+        This doesn't actually perform a search but provides a consistent
+        interface with other service classes.
+        """
         import webbrowser
-        webbrowser.open(self.baseurl, 2)
+        webbrowser.open(self.access_url)
 
 
 class Interface:
