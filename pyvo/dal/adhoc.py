@@ -211,33 +211,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
                 original_row=row)
 
     @staticmethod
-    def _guess_access_format(row):
-        """returns a guess for the format of what __guess_access_url will
-        return.
-
-        This tries a few heuristics based on how obscore or SIA records might
-        be marked up.  If will return None if row does not look as if
-        it contained an access format.  Note that the heuristics are
-        tried in sequence; for now, we do not define the sequence of
-        heuristics.
-        """
-        if hasattr(row, "access_format"):
-            return row.access_format
-
-        if "access_format" in row:
-            return row["access_format"]
-
-        access_format = row.getbyutype("obscore:access.format"
-            ) or row.getbyutype("ssa:Access.Format")
-        if access_format:
-            return access_format
-
-        access_format = row.getbyucd("meta.code.mime"
-            ) or row.getbyucd("VOX:Image_Format")
-        if access_format:
-            return access_format
-
-    @staticmethod
     def _guess_access_url(row):
         """returns a guess for a URI to a data product in row.
 
