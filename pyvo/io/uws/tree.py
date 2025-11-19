@@ -359,6 +359,7 @@ class Results(UWSElement, HomogeneousList):
 
     @results.adder
     def results(self, iterator, tag, data, config, pos):
+        """TODO: Implement this function"""
         result = Result(config, pos, 'result', **data)
         result.parse(iterator, config)
         self.append(result)

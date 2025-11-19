@@ -104,15 +104,13 @@ class JobFile(JobSummary):
         self._version = version
 
     def parse(self, iterator, config):
+        """TODO: Implement this function"""
         for start, tag, data, pos in iterator:
-            if start and tag == 'xml':
-                pass
-            elif start and tag == 'job':
-                # version was not required in v1.0, so default to that.
-                self._version = data.get('version', '1.0')
-                break
-
-        return super().parse(iterator, config)
+            if start and tag == 'version':
+                self.version = data
+            else:
+                super().parse(iterator, config, tag, data, pos)
+            break
 
     def to_xml(self, fd):
         with convert_to_writable_filelike(fd) as _fd:
