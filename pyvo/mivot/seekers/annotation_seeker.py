@@ -71,7 +71,6 @@ class AnnotationSeeker:
                     self._templates_blocks[tableref] = child
                 elif not self._templates_blocks:
                     logging.debug("Found " + Ele.TEMPLATES + " without " + Att.tableref)
-                    self._templates_blocks["DEFAULT"] = child
                 else:
                     raise MivotError(Ele.TEMPLATES + " without " + Att.tableref + " must be unique")
 
