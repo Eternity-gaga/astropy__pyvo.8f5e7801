@@ -848,7 +848,7 @@ class Record(Mapping):
             bufsize = 524288
 
         if not filename:
-            filename = self.make_dataset_filename(dir=dir)
+            pass
 
         inp = self.getdataset(timeout)
         try:
