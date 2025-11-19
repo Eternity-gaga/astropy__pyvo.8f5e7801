@@ -75,8 +75,6 @@ class SkyCoordBuilder(object):
         NoMatchingDMTypeError
             if the SkyCoord instance cannot be built.
         """
-        if self._mivot_instance_dict and self._mivot_instance_dict["dmtype"] == "mango:EpochPosition":
-            return self._build_sky_coord_from_mango()
         raise NoMatchingDMTypeError(
             "No INSTANCE with dmtype='mango:EpochPosition' has been found:"
             " cannot build a SkyCoord from annotations")
