@@ -372,12 +372,6 @@ class PosQueryParam(AbstractDalQueryParam):
         if ra.to(u.deg).value < 0 or ra.to(u.deg).value > 360.0:
             raise ValueError('Invalid ra: {}'.format(ra))
 
-    def _validate_dec(self, dec):
-        if not isinstance(dec, Quantity):
-            dec = dec * u.deg
-        if dec.to(u.deg).value < -90.0 or dec.to(u.deg).value > 90.0:
-            raise ValueError('Invalid dec: {}'.format(dec))
-
 
 class IntervalQueryParam(AbstractDalQueryParam):
     """
