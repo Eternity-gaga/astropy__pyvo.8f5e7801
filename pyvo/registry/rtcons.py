@@ -334,8 +334,8 @@ class Author(SubqueriedConstraint):
 
     The match is case-sensitive.
     """
-    _keyword = "author"
-    _subquery_table = "rr.res_role"
+    _keyword = 'author'
+    _subquery_table = 'rr.res_role'
 
     def __init__(self, name: str):
         """
@@ -348,8 +348,8 @@ class Author(SubqueriedConstraint):
             to write things like ``%Hubble%`` (% being “zero or more
             characters” in SQL) here.
         """
-        self._condition = "role_name LIKE {auth} AND base_role='creator'"
-        self._fillers = {"auth": name}
+        self._condition = "role_name LIKE {name}"
+        self._fillers = {"name": name}
 
 
 class Servicetype(Constraint):
