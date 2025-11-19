@@ -331,21 +331,6 @@ class ImageDiscoverer:
                     (self.time_min, self.time_max),
                     inclusive=self.inclusive))
 
-        with self._service_list_lock:
-            self.sia1_recs = [Queriable(r) for r in registry.search(
-                registry.Servicetype("sia"), *constraints)]
-            self._info("Found {} SIA1 service(s)".format(len(self.sia1_recs)))
-
-            self.sia2_recs = [Queriable(r) for r in registry.search(
-                registry.Servicetype("sia2"), *constraints)]
-            self._info("Found {} SIA2 service(s)".format(len(self.sia2_recs)))
-
-            self.obscore_recs = self._discover_obscore_services(*constraints)
-            self._info("Found {} Obscore service(s)".format(
-                len(self.obscore_recs)))
-
-            self._purge_redundant_services()
-
     def set_services(self,
             registry_results: registry.RegistryResults,
             purge_redundant: bool = True) -> None:
