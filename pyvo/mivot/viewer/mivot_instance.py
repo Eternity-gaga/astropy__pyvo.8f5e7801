@@ -199,17 +199,8 @@ class MivotInstance:
                          if not callable(value) and not key.startswith('_')])
             # remove the house keeping parameters
             if slim is True:
-                # data is atomic value (e.g. float): the type be hidden
-                if "ref" in data or "value" in data:
-                    data.pop("dmtype", None)
-                # remove unit when not set
-                if "unit" in data and not data["unit"]:
-                    data.pop("unit", None)
                 for hk_parameter in hk_parameters:
                     data.pop(hk_parameter, None)
-
-            if classkey is not None and hasattr(obj, "__class__"):
-                data[classkey] = obj.__class__.__name__
             return data
         else:
             return obj
