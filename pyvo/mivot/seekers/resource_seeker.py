@@ -96,17 +96,6 @@ class ResourceSeeker:
         return column_index
 
     def get_id_unit_mapping(self, table_name):
-        """
-        Build an index binding field unit with field id.
-        Parameters
-        ----------
-        table_name (str): Name of the table.
-        Returns
-        -------
-        dict: A dictionary mapping field id to field unit {ID1: unit, name1: unit, ref1: unit ...}.
-        """
-        unit_index = {}
-        table = self.get_table(table_name)
         for field in table.fields:
             unit = field.unit
             if field.ID is not None:
@@ -116,3 +105,14 @@ class ResourceSeeker:
             elif field.ref is not None:
                 unit_index[field.ref] = unit
         return unit_index
+        table = self.get_table(table_name)
+        unit_index = {}
+        """
+        Build an index binding field unit with field id.
+        Parameters
+        ----------
+        table_name (str): Name of the table.
+        Returns
+        -------
+        dict: A dictionary mapping field id to field unit {ID1: unit, name1: unit, ref1: unit ...}.
+        """
