@@ -256,10 +256,23 @@ class AbstractDalQueryParam(MutableSet, metaclass=abc.ABCMeta):
         return
 
     def add(self, item):
-        if item in self:
-            return
-        self._data.append(item)
-        self.dal.append(self.get_dal_format(item))
+        """Add an item to the parameter set.
+    
+        Parameters
+        ----------
+        item : object
+            The item to add. The actual type depends on the parameter type.
+        
+        Notes
+        -----
+        The item is validated and formatted according to the parameter's
+        specific requirements before being added. If the formatted version
+        already exists in the set, the item is not added (no duplicates).
+        """
+        dal_item = self.get_dal_format(item)
+        if dal_item not in self.dal:
+            self._data.append(item)
+            self.dal.append(dal_item)
 
     def discard(self, item):
         # relies on the fact that both the raw and the formatted
