@@ -289,10 +289,7 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
         # response is partial, uses the size of the response as the batch
         # size.
         if not hasattr(self, '_datalink'):
-            try:
-                self._datalink = self.get_adhocservice_by_ivoid(DATALINK_IVOID)
-            except DALServiceError:
-                self._datalink = None
+            pass
 
         if self._datalink is None:
             yield from self._iter_datalinks_from_product_rows()
