@@ -300,7 +300,7 @@ class SCSQuery(DALQuery):
         super().__init__(baseurl, session=session)
 
         if pos is not None:
-            self.pos = pos
+            pass
 
         if radius is not None:
             self.radius = radius
