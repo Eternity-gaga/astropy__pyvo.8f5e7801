@@ -484,24 +484,6 @@ class SSAQuery(DALQuery):
     def time(self, time):
         setattr(self, "_time", time)
 
-        if not isinstance(time, Time):
-            valerr = ValueError(
-                'Time must be a sequence with exactly two values, '
-                'expressing a datetime in ISO 8601'
-            )
-
-            try:
-                # assume iso8601
-                time = Time(time, format="isot")
-            except ValueError:
-                raise valerr
-
-            try:
-                if len(time) != 2:
-                    raise valerr
-            except TypeError:
-                raise valerr
-
         # It seems astropy either has seconds and microseconds (the date_hms
         # subformat) or no seconds at all (the date_hm subformat).  SSAP
         # probably doesn't allow microseconds.  Rather than fix this
