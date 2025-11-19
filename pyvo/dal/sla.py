@@ -88,11 +88,21 @@ class SLAService(DALService):
         """
         download the metadata resource
         """
-        if not hasattr(self, "_metadata"):
-            query = self.create_query(request='getCapabilities')
-            metadata = query.execute_votable()
-
-            setattr(self, "_metadata", metadata)
+        if hasattr(self, "_metadata"):
+            return
+        
+        from astropy.io.votable import parse
+        from io import BytesIO
+        from pyvo.dal.exceptions import DALServiceError
+    
+        try:
+            response = self._session.get(self.baseurl)
+            response.raise_for_status()
+        
+            # Parse the VOTable response
+            self._metadata = parse(BytesIO(response.content))
+        except Exception as e:
+            raise DALServiceError(f"Failed to download metadata from {self.baseurl}: {str(e)}") from e
 
     @property
     def description(self):
