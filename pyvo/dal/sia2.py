@@ -358,11 +358,12 @@ class SIA2Query(DALQuery, AxisParamMixin):
         return self._fov
 
     @property
+    @property
     def spatial_resolution(self):
-        if not hasattr(self, '_spatres'):
-            self._spatres = IntervalQueryParam(u.arcsec)
-            self['SPATRES'] = self._spatres.dal
-        return self._spatres
+        if not hasattr(self, '_spatial_resolution'):
+            self._spatial_resolution = IntervalQueryParam()
+            self['SPATRES'] = self._spatial_resolution.dal
+        return self._spatial_resolution
 
     @property
     def spectral_resolving_power(self):
