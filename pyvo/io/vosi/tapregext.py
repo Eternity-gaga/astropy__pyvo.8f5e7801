@@ -85,6 +85,7 @@ class OutputFormat(Element):
 
     @mime.setter
     def mime(self, mime):
+        """TODO: Implement this function"""
         self._mime = mime
 
     @xmlelement(name='alias')
