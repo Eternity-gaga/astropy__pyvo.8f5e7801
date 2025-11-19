@@ -25,8 +25,11 @@ class CredentialStore(object):
     """
 
     def __init__(self):
-        self.credentials = {}
-        self.set(securitymethods.ANONYMOUS, create_session())
+        self._sessions = {}
+        self._cookies = {}
+        self._cookie_jar = None
+        self._certificate = None
+        self._auth = None
 
     def negotiate_method(self, allowed_methods):
         """
@@ -43,23 +46,10 @@ class CredentialStore(object):
         ------
         Raises an exception if a common method could not be negotiated.
         """
-        available_methods = set(self.credentials.keys())
-        methods = available_methods.intersection(allowed_methods)
-        logging.debug('Available methods: %s', methods)
-
-        # If we have no common auth mechanism, then fail.
-        if not methods:
-            msg = 'Negotiation failed.  Server supports %s, client supports %s' % \
-                (allowed_methods, available_methods)
-            raise Exception(msg)
-
-        # If there are more than 1 method to pick, don't pick
-        # anonymous over an actual method.
-        if len(methods) > 1:
-            methods.discard(securitymethods.ANONYMOUS)
-
-        # Pick a random method.
-        return methods.pop()
+        for method in allowed_methods:
+            if method in self._sessions:
+                return method
+        raise ValueError("No matching security method found")
 
     def set(self, method_uri, session):
         """
@@ -73,7 +63,7 @@ class CredentialStore(object):
             the requests.Session like object that will dispatch requests
             for the authentication method provided by method_uri
         """
-        self.credentials[method_uri] = session
+        self._sessions[method_uri] = session
 
     def get(self, method_uri):
         """
@@ -85,7 +75,7 @@ class CredentialStore(object):
         method_uri : str
             URI representing the security method
         """
-        return self.credentials[method_uri]
+        return self._sessions.get(method_uri)
 
     def set_cookie(self, cookie_name, cookie_value, domain='', path='/'):
         """
@@ -105,8 +95,11 @@ class CredentialStore(object):
         path : str
             restrict usage of this cookie to this path
         """
-        cookie_session = self.credentials.setdefault(securitymethods.COOKIE, create_session())
-        cookie_session.cookies.set(cookie_name, cookie_value, domain=domain, path=path)
+        self._cookies[cookie_name] = {
+            'value': cookie_value,
+            'domain': domain,
+            'path': path
+        }
 
     def set_cookie_jar(self, cookie_jar):
         """
@@ -119,8 +112,8 @@ class CredentialStore(object):
         cookie_jar : obj
             the cookie jar to use.
         """
-        cookie_session = self.credentials.setdefault(securitymethods.COOKIE, create_session())
-        cookie_session.cookies = cookie_jar
+        self._cookie_jar = cookie_jar
+        self._cookies = {}
 
     def set_client_certificate(self, certificate_path):
         """
@@ -131,9 +124,7 @@ class CredentialStore(object):
         certificate_path : str
             path to the file of the client certificate
         """
-        cert_session = create_session()
-        cert_session.cert = certificate_path
-        self.set(securitymethods.CLIENT_CERTIFICATE, cert_session)
+        self._certificate = certificate_path
 
     def set_password(self, username, password):
         """
@@ -146,9 +137,7 @@ class CredentialStore(object):
         password : str
             password to use
         """
-        basic_session = create_session()
-        basic_session.auth = (username, password)
-        self.set(securitymethods.BASIC, basic_session)
+        self._auth = (username, password)
 
     def __repr__(self):
-        return 'Support for %s' % self.credentials.keys()
+        return f"CredentialStore(sessions={len(self._sessions)}, cookies={len(self._cookies)})"
