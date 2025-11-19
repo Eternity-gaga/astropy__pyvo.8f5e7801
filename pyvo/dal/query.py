@@ -1051,10 +1051,6 @@ class Upload:
             return fileobj
 
         fileobj = self._content
-        try:
-            fileobj = open(self._content)
-        finally:
-            return fileobj
 
     def uri(self):
         """
