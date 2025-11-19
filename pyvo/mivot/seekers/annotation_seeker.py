@@ -179,11 +179,9 @@ class AnnotationSeeker:
         -------
         dict: TEMPLATES tablerefs and their mapping blocks {'tableref': mapping_block, ...}
         """
-        # one table: name forced to DEFAULT or take the first
-        if tableref is None or tableref == Constant.FIRST_TABLE:
-            for _, tmpl in self._templates_blocks.items():
-                return tmpl
-        return self._templates_blocks[tableref]
+        if tableref is None:
+            return self._templates_blocks
+        return self._templates_blocks.get(tableref)
 
     """
     INSTANCE
