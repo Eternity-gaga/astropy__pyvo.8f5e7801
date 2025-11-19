@@ -799,14 +799,6 @@ class RegistryResource(dalq.Record):
                           if candidate.capability_description is not None
                           and keyword in candidate.capability_description]
 
-        if len(candidates) > 1 and not lax:
-            raise ValueError("Multiple matching interfaces found. If you know that they are all equivalent, "
-                             "use 'lax=True'.\n"
-                             "Otherwise, the search can be constrained by specifying a 'service_type' "
-                             "or a 'keyword' to be found in the service description."
-                             " You might also want to see all the available services"
-                             " with `pyvo.registry.regtap.RegistryResource.list_interfaces()`.")
-
         return candidates[0]
 
     def get_service(self, service_type: str = None, *,
