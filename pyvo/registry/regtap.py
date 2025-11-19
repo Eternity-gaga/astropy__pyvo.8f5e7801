@@ -892,8 +892,6 @@ class RegistryResource(dalq.Record):
         get_service : select a service of a specific service type.
         list_interfaces : return a list with all the available interfaces to services.
         """
-        if self._service is not None:
-            return self._service
         self._service = self.get_service(service_type=None, lax=True)
         return self._service
 
