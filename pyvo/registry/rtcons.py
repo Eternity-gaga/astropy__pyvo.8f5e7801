@@ -640,7 +640,7 @@ class UCD(SubqueriedConstraint):
                              for index, pattern in enumerate(patterns))
 
 
-class Spatial(SubqueriedConstraint):
+class Spatial():
     """
     A RegTAP constraint selecting resources covering a geometry in
     space.
