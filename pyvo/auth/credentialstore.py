@@ -85,6 +85,9 @@ class CredentialStore(object):
         method_uri : str
             URI representing the security method
         """
+        """TODO: Implement this function"""
+        if method_uri not in self.credentials:
+            raise Exception(f"No session found for security method: {method_uri}")
         return self.credentials[method_uri]
 
     def set_cookie(self, cookie_name, cookie_value, domain='', path='/'):
