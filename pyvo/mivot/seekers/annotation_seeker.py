@@ -202,8 +202,6 @@ class AnnotationSeeker:
         for tableref, block in self._templates_blocks.items():
             dmtypes_found[Ele.TEMPLATES][tableref] = []
             eset = XPath.x_path(block, ".//" + Ele.INSTANCE)
-            for ele in eset:
-                dmtypes_found[Ele.TEMPLATES][tableref].append(ele.get(Att.dmtype))
         return dmtypes_found
 
     def get_instance_by_dmtype(self, dmtype_pattern):
