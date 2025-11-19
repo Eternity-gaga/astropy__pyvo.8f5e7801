@@ -764,18 +764,22 @@ class AsyncTAPJob:
         value : datetime
             datetime after which the job results are deleted automatically
         """
-        if isinstance(value, str):
-            value = _from_ivoa_format(value)
-
         try:
+            # Convert datetime to IVOA format string
+            if isinstance(value, str):
+                value = _from_ivoa_format(value)
+            destruction_str = value.strftime(IVOA_DATETIME_FORMAT)
+        
+            # Make POST request to update destruction time
             response = self._session.post(
                 "{}/destruction".format(self.url),
-                data={"DESTRUCTION": value.strftime(IVOA_DATETIME_FORMAT)})
+                data={"DESTRUCTION": destruction_str})
             response.raise_for_status()
+        
+            # Update local job state
+            self._update()
         except requests.RequestException as ex:
             raise DALServiceError.from_except(ex, self.url)
-
-        self._update()
 
     @property
     def quote(self):
