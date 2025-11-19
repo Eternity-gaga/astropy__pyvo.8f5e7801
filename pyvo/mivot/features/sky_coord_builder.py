@@ -159,29 +159,24 @@ class SkyCoordBuilder(object):
         SkyCoord
             instance built by the method
         """
+        # Get obstime if it exists
+        obstime = None
+        if MangoRoles.EPOCH in self._mivot_instance_dict:
+            obstime = self._set_year_time_format(self._mivot_instance_dict[MangoRoles.EPOCH])
+    
+        # Get the appropriate frame
+        frame = self._get_space_frame(obstime)
+    
+        # Collect all available parameters
         kwargs = {}
-        kwargs["frame"] = self._get_space_frame()
-
-        for key, value in self._map_coord_names.items():
-            # ignore not set parameters
-            if key not in self._mivot_instance_dict:
-                continue
-            hk_field = self._mivot_instance_dict[key]
-            # format the observation time (J-year by default)
-            if value == "obstime":
-                # obstime must be set into the KK4 frame but not as an input parameter
-                fobstime = self._set_year_time_format(hk_field)
-                if isinstance(kwargs["frame"], FK4):
-                    kwargs["frame"] = self._get_space_frame(obstime=fobstime)
-                else:
-                    kwargs[value] = fobstime
-            # Convert the parallax (mango) into a distance
-            elif value == "distance":
-                kwargs[value] = (hk_field["value"]
-                                 * u.Unit(hk_field["unit"]).to(u.parsec, equivalencies=u.parallax()))
-                kwargs[value] = kwargs[value] * u.parsec
-            elif "unit" in hk_field and hk_field["unit"]:
-                kwargs[value] = hk_field["value"] * u.Unit(hk_field["unit"])
-            else:
-                kwargs[value] = hk_field["value"]
+        for mango_role, skycoord_param in self._map_coord_names.items():
+            if mango_role in self._mivot_instance_dict:
+                value = self._mivot_instance_dict[mango_role]['value']
+                unit = self._mivot_instance_dict[mango_role]['unit']
+                kwargs[skycoord_param] = value * u.Unit(unit)
+    
+        # Add the frame to the kwargs
+        kwargs['frame'] = frame
+    
+        # Create and return the SkyCoord instance
         return SkyCoord(**kwargs)

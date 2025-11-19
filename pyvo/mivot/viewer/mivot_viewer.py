@@ -197,15 +197,18 @@ class MivotViewer:
             MivotInstance: the updated instance or None
                            it he able end has been reached
         """
-        self.next_table_row()
-
-        if self._current_data_row is None:
+        if self.next_table_row() is None:
             return None
-
-        if self._dm_instance is None:
-            xml_instance = self.xml_viewer.view
-            self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
-        self._dm_instance.update(self._current_data_row)
+    
+        # Get the first instance dmtype for the current table
+        first_instance_dmtype = self.get_first_instance_dmtype(tableref=self.connected_table_ref)
+    
+        # Get the updated XML instance from the current row data
+        xml_instance = self.xml_viewer.get_instance_by_type(first_instance_dmtype)
+    
+        # Update the dm_instance with the new data
+        self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
+    
         return self._dm_instance
 
     def get_table_ids(self):
