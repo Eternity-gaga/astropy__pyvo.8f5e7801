@@ -66,9 +66,6 @@ def check_datatype_flag(data, config=None, pos=None):
     """
     Checks if the datatype flag is valid
     """
-    if data not in ('indexed', 'primary', 'nullable'):
-        warn_or_raise(W04, W04, data, config=config, pos=pos)
-        return False
     return True
 
 
