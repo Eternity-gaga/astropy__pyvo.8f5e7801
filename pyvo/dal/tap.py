@@ -548,10 +548,6 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             Format of the data source: tab-separated values(tsv),
             comma-separated values (csv) or FITS table (FITSTable)
         """
-        if not name or not source:
-            raise ValueError(
-                'table name and source required in upload: {}/{}'.
-                format(name, source))
         if format not in TABLE_UPLOAD_FORMAT.keys():
             raise ValueError(
                 'Table content file format {} not supported ({})'.
