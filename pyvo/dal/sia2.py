@@ -233,242 +233,240 @@ class SIA2Query(DALQuery, AxisParamMixin):
     """
 
     def __init__(self, url, pos=None, *, band=None, time=None, pol=None,
-                 field_of_view=None, spatial_resolution=None,
-                 spectral_resolving_power=None, exptime=None,
-                 timeres=None, publisher_did=None,
-                 facility=None, collection=None,
-                 instrument=None, data_type=None, calib_level=None,
-                 target_name=None, res_format=None, maxrec=None,
-                 session=None, **kwargs):
+        field_of_view=None, spatial_resolution=None,
+        spectral_resolving_power=None, exptime=None, timeres=None,
+        publisher_did=None, facility=None, collection=None, instrument=None,
+        data_type=None, calib_level=None, target_name=None, res_format=None,
+        maxrec=None, session=None, **kwargs):
         """
         initialize the query object with a url and the given parameters
-
-        Note: The majority of the attributes represent constraints used to
-        query the SIA2 service and are represented through lists. Multiple value
-        attributes are OR-ed in the query, however the values of different
-        attributes are AND-ed. Intervals are represented with tuples and
-        open-ended intervals should be expressed with float("-inf") or
-        float("inf"). Eg. For all values less than or equal to 600 use
-        (float(-inf), 600)
-
-        Additional attribute constraints can be specified (or removed) after
-        this object has been created using the *.add and *_del methods.
-
-        Parameters
-        ----------
-        url : url where to send the query request to
-        _SIA2_PARAMETERS
-        session : object
-           optional session to use for network requests
-
-        Returns
-        -------
-        SIA2Results
-            a container holding a table of matching image records. Records are
-            represented in IVOA ObsCore format
-
-        Raises
-        ------
-        DALServiceError
-            for errors connecting to or communicating with the service
-        DALQueryError
-            if the service responds with an error,
-            including a query syntax error.
-
-        See Also
-        --------
-        SIA2Results
-        pyvo.dal.DALServiceError
-        pyvo.dal.DALQueryError
-
         """
         super().__init__(url, session=session)
+        
+        # Position parameters
+        if pos is not None:
+            self.pos = pos
+            
+        # Spectral parameters
+        if band is not None:
+            self.band = band
+            
+        # Time parameters
+        if time is not None:
+            self.time = time
+            
+        # Polarization parameters
+        if pol is not None:
+            self.pol = pol
+            
+        # Field of view parameters
+        if field_of_view is not None:
+            self.field_of_view = field_of_view
+            
+        # Spatial resolution parameters
+        if spatial_resolution is not None:
+            self.spatial_resolution = spatial_resolution
+            
+        # Spectral resolving power parameters
+        if spectral_resolving_power is not None:
+            self.spectral_resolving_power = spectral_resolving_power
+            
+        # Exposure time parameters
+        if exptime is not None:
+            self.exptime = exptime
+            
+        # Time resolution parameters
+        if timeres is not None:
+            self.timeres = timeres
+            
+        # Publisher ID parameters
+        if publisher_did is not None:
+            self.publisher_did = publisher_did
+            
+        # Facility parameters
+        if facility is not None:
+            self.facility = facility
+            
+        # Collection parameters
+        if collection is not None:
+            self.collection = collection
+            
+        # Instrument parameters
+        if instrument is not None:
+            self.instrument = instrument
+            
+        # Data type parameters
+        if data_type is not None:
+            self.data_type = data_type
+            
+        # Calibration level parameters
+        if calib_level is not None:
+            self.calib_level = calib_level
+            
+        # Target name parameters
+        if target_name is not None:
+            self.target_name = target_name
+            
+        # Response format parameters
+        if res_format is not None:
+            self.res_format = res_format
+            
+        # Max records parameter
+        if maxrec is not None:
+            self.maxrec = maxrec
+            
+        # Additional custom parameters
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
-        for pp in _tolist(pos):
-            self.pos.add(pp)
-
-        for bb in _tolist(band):
-            self.band.add(bb)
-
-        for tt in _tolist(time):
-            self.time.add(tt)
-
-        for pp in _tolist(pol):
-            self.pol.add(pp)
-
-        for ff in _tolist(field_of_view):
-            self.field_of_view.add(ff)
-
-        for sp in _tolist(spatial_resolution):
-            self.spatial_resolution.add(sp)
-
-        for sr in _tolist(spectral_resolving_power):
-            self.spectral_resolving_power.add(sr)
-
-        for et in _tolist(exptime):
-            self.exptime.add(et)
-
-        for tr in _tolist(timeres):
-            self.timeres.add(tr)
-
-        for ii in _tolist(publisher_did):
-            self.publisher_did.add(ii)
-
-        for ff in _tolist(facility):
-            self.facility.add(ff)
-
-        for col in _tolist(collection):
-            self.collection.add(col)
-
-        for inst in _tolist(instrument):
-            self.instrument.add(inst)
-
-        for dt in _tolist(data_type):
-            self.data_type.add(dt)
-
-        for cal in _tolist(calib_level):
-            self.calib_level.add(cal)
-
-        for tt in _tolist(target_name):
-            self.target_name.add(tt)
-
-        for rf in _tolist(res_format):
-            self.res_format.add(rf)
-
-        for name, value in kwargs.items():
-            custom_arg = []
-            for kw in _tolist(value):
-                if isinstance(kw, tuple):
-                    val = '{} {}'.format(kw[0], kw[1])
-                else:
-                    val = str(kw)
-                custom_arg.append(val)
-            self[name] = custom_arg
-
-        self.maxrec = maxrec
-
-    __init__.__doc__ = \
-        __init__.__doc__.replace('_SIA2_PARAMETERS', SIA2_PARAMETERS_DESC)
+    __init__.__doc__ = __init__.__doc__.replace('_SIA2_PARAMETERS',
+        SIA2_PARAMETERS_DESC)
 
     @property
     def field_of_view(self):
-        if not hasattr(self, '_fov'):
-            self._fov = IntervalQueryParam(u.deg)
-            self['FOV'] = self._fov.dal
-        return self._fov
+        """Get the field of view constraints"""
+        return self._getparam("FOV", default=None)
+
+    @field_of_view.setter
+    def field_of_view(self, value):
+        """Set the field of view constraints"""
+        self._setparam("FOV", value)
 
     @property
     def spatial_resolution(self):
-        if not hasattr(self, '_spatres'):
-            self._spatres = IntervalQueryParam(u.arcsec)
-            self['SPATRES'] = self._spatres.dal
-        return self._spatres
+        """Get the spatial resolution constraints"""
+        return self._getparam("SPATRES", default=None)
+
+    @spatial_resolution.setter
+    def spatial_resolution(self, value):
+        """Set the spatial resolution constraints"""
+        self._setparam("SPATRES", value)
 
     @property
     def spectral_resolving_power(self):
-        if not hasattr(self, '_specrp'):
-            self._specrp = IntervalQueryParam()
-            self['SPECRP'] = self._specrp.dal
-        return self._specrp
+        """Get the spectral resolving power constraints"""
+        return self._getparam("SPECRP", default=None)
+
+    @spectral_resolving_power.setter
+    def spectral_resolving_power(self, value):
+        """Set the spectral resolving power constraints"""
+        self._setparam("SPECRP", value)
 
     @property
     def exptime(self):
-        if not hasattr(self, '_exptime'):
-            self._exptime = IntervalQueryParam(u.second)
-            self['EXPTIME'] = self._exptime.dal
-        return self._exptime
+        """Get the exposure time constraints"""
+        return self._getparam("EXPTIME", default=None)
+
+    @exptime.setter
+    def exptime(self, value):
+        """Set the exposure time constraints"""
+        self._setparam("EXPTIME", value)
 
     @property
     def timeres(self):
-        if not hasattr(self, '_timeres'):
-            self._timeres = IntervalQueryParam(u.second)
-            self['TIMERES'] = self._timeres.dal
-        return self._timeres
+        """Get the time resolution constraints"""
+        return self._getparam("TIMERES", default=None)
+
+    @timeres.setter
+    def timeres(self, value):
+        """Set the time resolution constraints"""
+        self._setparam("TIMERES", value)
 
     @property
     def publisher_did(self):
-        if not hasattr(self, '_publisher_did'):
-            self._publisher_did = StrQueryParam()
-            self['ID'] = self._publisher_did.dal
-        return self._publisher_did
+        """Get the publisher dataset ID constraints"""
+        return self._getparam("ID", default=None)
+
+    @publisher_did.setter
+    def publisher_did(self, value):
+        """Set the publisher dataset ID constraints"""
+        self._setparam("ID", value)
 
     @property
     def facility(self):
-        if not hasattr(self, '_facility'):
-            self._facility = StrQueryParam()
-            self['FACILITY'] = self._facility.dal
-        return self._facility
+        """Get the facility constraints"""
+        return self._getparam("FACILITY", default=None)
+
+    @facility.setter
+    def facility(self, value):
+        """Set the facility constraints"""
+        self._setparam("FACILITY", value)
 
     @property
     def collection(self):
-        if not hasattr(self, '_collection'):
-            self._collection = StrQueryParam()
-            self['COLLECTION'] = self._collection.dal
-        return self._collection
+        """Get the collection constraints"""
+        return self._getparam("COLLECTION", default=None)
+
+    @collection.setter
+    def collection(self, value):
+        """Set the collection constraints"""
+        self._setparam("COLLECTION", value)
 
     @property
     def instrument(self):
-        if not hasattr(self, '_instrument'):
-            self._instrument = StrQueryParam()
-            self['INSTRUMENT'] = self._instrument.dal
-        return self._instrument
+        """Get the instrument constraints"""
+        return self._getparam("INSTRUMENT", default=None)
+
+    @instrument.setter
+    def instrument(self, value):
+        """Set the instrument constraints"""
+        self._setparam("INSTRUMENT", value)
 
     @property
     def data_type(self):
-        if not hasattr(self, '_data_type'):
-            self._data_type = StrQueryParam()
-            self['DPTYPE'] = self._data_type.dal
-        return self._data_type
+        """Get the data type constraints"""
+        return self._getparam("DPTYPE", default=None)
+
+    @data_type.setter
+    def data_type(self, value):
+        """Set the data type constraints"""
+        self._setparam("DPTYPE", value)
 
     @property
     def calib_level(self):
-        if not hasattr(self, '_cal'):
-            self._cal = EnumQueryParam(CALIBRATION_LEVELS)
-            self['CALIB'] = self._cal.dal
-        return self._cal
+        """Get the calibration level constraints"""
+        return self._getparam("CALIB", default=None)
+
+    @calib_level.setter
+    def calib_level(self, value):
+        """Set the calibration level constraints"""
+        self._setparam("CALIB", value)
 
     @property
     def target_name(self):
-        if not hasattr(self, '_target'):
-            self._target_name = StrQueryParam()
-            self['TARGET'] = self._target_name.dal
-        return self._target_name
+        """Get the target name constraints"""
+        return self._getparam("TARGET", default=None)
+
+    @target_name.setter
+    def target_name(self, value):
+        """Set the target name constraints"""
+        self._setparam("TARGET", value)
 
     @property
     def res_format(self):
-        if not hasattr(self, '_res_format'):
-            self._res_format = StrQueryParam()
-            self['FORMAT'] = self._res_format.dal
-        return self._res_format
+        """Get the response format constraints"""
+        return self._getparam("FORMAT", default=None)
+
+    @res_format.setter
+    def res_format(self, value):
+        """Set the response format constraints"""
+        self._setparam("FORMAT", value)
 
     @property
     def maxrec(self):
-        return self._maxrec
+        """Get the maximum records constraint"""
+        return self._getparam("MAXREC", default=None)
 
     @maxrec.setter
-    def maxrec(self, val):
-        if not isinstance(val, int):
-            if not val:
-                return
-            raise ValueError(f'maxrec {val} must be non-negative int')
-        self._maxrec = val
-        self['MAXREC'] = str(val)
+    def maxrec(self, value):
+        """Set the maximum records constraint"""
+        self._setparam("MAXREC", value)
 
     def execute(self):
         """
         submit the query and return the results as a SIA2Results instance
-
-        Raises
-        ------
-        DALServiceError
-           for errors connecting to or communicating with the service
-        DALQueryError
-           for errors either in the input query syntax or
-           other user errors detected by the service
-        DALFormatError
-           for errors parsing the VOTable response
         """
-        return SIA2Results(self.execute_votable(), url=self.queryurl, session=self._session)
+        return SIA2Results(self.execute_votable(), session=self._session)
 
 
 class SIA2Results(DatalinkResultsMixin, DALResults):
