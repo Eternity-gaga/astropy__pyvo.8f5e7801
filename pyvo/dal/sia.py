@@ -704,35 +704,11 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         return self.getbyucd("INST_ID", decode=True)
 
     @property
-    def dateobs(self):
-        """
-        the modified Julian date (MJD) of the mid-point of the
-        observational data that went into the image,
-        as an astropy.time.Time instance
-        """
-        dateobs = self.getbyucd("VOX:Image_MJDateObs")
-        try:
-            if not dateobs or np.isnan(dateobs):
-                return None
-        except TypeError:
-            # np.isnan can only check floats. If can't check for nan, pass it along
-            pass
-        return Time(dateobs, format="mjd")
-
-    @property
     def naxes(self):
         """
         the number of axes in this image.
         """
         return self.getbyucd("VOX:Image_Naxes")
-
-    @property
-    def naxis(self):
-        """
-        the lengths of the sides along each axis, in pix,
-        as a astropy Quantity pix
-        """
-        return self.getbyucd("VOX:Image_Naxis") * Unit("pix")
 
     @property
     def scale(self):
@@ -741,22 +717,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         as a astropy Quantity deg / pix
         """
         return self.getbyucd("VOX:Image_Scale") * (Unit("deg") / Unit("pix"))
-
-    @property
-    def format(self):
-        """
-        the format of the image
-        """
-        return self.getbyucd("VOX:Image_Format", decode=True)
-
-    # Coordinate System Metadata
-    @property
-    def coord_frame(self):
-        """
-        the coordinate system reference frame, one of the following:
-        "ICRS", "FK5", "FK4", "ECL", "GAL", and "SGAL".
-        """
-        return self.getbyucd("VOX:STC_CoordRefFrame", decode=True)
 
     @property
     def coord_equinox(self):
@@ -827,30 +787,11 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         return Unit(astropy_unit)
 
     @property
-    def bandpass_refvalue(self):
-        """
-        the characteristic (reference) wavelength, frequency or energy
-        for the bandpass model, as an astropy Quantity of bandpass_unit
-        """
-        value = self.getbyucd("VOX:BandPass_RefValue")
-        if value is not None and self.bandpass_unit:
-            return Quantity(value, self.bandpass_unit)
-
-    @property
     def bandpass_hilimit(self):
         """
         the upper limit of the bandpass as astropy Quantity in bandpass_unit
         """
         value = self.getbyucd("VOX:BandPass_HiLimit")
-        if value is not None and self.bandpass_unit:
-            return Quantity(value, self.bandpass_unit)
-
-    @property
-    def bandpass_lolimit(self):
-        """
-        the lower limit of the bandpass as astropy Quantity in bandpass_unit
-        """
-        value = self.getbyucd("VOX:BandPass_LoLimit")
         if value is not None and self.bandpass_unit:
             return Quantity(value, self.bandpass_unit)
 
@@ -910,24 +851,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
             return self.acref
         else:
             return super().getdataurl()
-
-    def suggest_dataset_basename(self):
-        """
-        return a default base filename that the dataset available via
-        ``getdataset()`` can be saved as.  This function is
-        specialized for a particular service type this record originates from
-        so that it can be used by ``cachedataset()`` via
-        ``make_dataset_filename()``.
-        """
-        out = self.title
-        if isinstance(out, bytes):
-            out = out.decode('utf-8')
-
-        if not out:
-            out = "image"
-        else:
-            out = re.sub(r'\s+', '_', out.strip())
-        return out
 
     def suggest_extension(self, *, default='dat'):
         """
