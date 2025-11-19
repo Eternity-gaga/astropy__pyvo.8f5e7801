@@ -874,8 +874,6 @@ class AsyncTAPJob:
         """
         try:
             uri = self.result.href
-            if not urlparse(uri).netloc:
-                uri = urljoin(self.url, uri)
             return uri
         except IndexError:
             return None
