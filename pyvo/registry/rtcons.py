@@ -937,9 +937,8 @@ class Temporal(SubqueriedConstraint):
 
         >>> resources = registry.Temporal((54130, 54200))
     """
-    _keyword = "temporal"
-    _subquery_table = "rr.stc_temporal"
-
+    _keyword = 'temporal'
+    _subquery_table = 'rr.stc_temporal'
     takes_sequence = True
 
     def __init__(self, times, *, inclusive=False):
@@ -965,7 +964,6 @@ class Temporal(SubqueriedConstraint):
                 "time_hi": self._to_mjd(times[1])}
             self._condition = ("1 = ivo_interval_overlaps("
                                "time_start, time_end, {time_lo}, {time_hi})")
-
         else:
             self._fillers = {
                 "time": self._to_mjd(times)}
@@ -978,20 +976,22 @@ class Temporal(SubqueriedConstraint):
 
         A plain float is returned as-is.
         """
+        from astropy.time import Time
+
         if isinstance(quant, (float, int)):
             return quant
 
-        val = quant.to_value('mjd')
-        if not isinstance(val, numpy.number):
-            raise ValueError("RegTAP time constraints must be made from"
-                             " single time instants.")
-        return val
+        if isinstance(quant, Time):
+            if quant.isscalar:
+                return quant.mjd
+            raise ValueError("Time arrays not supported as temporal constraints")
+
+        raise ValueError(f"Cannot make a temporal quantity out of {quant}")
 
     def get_search_condition(self, service):
         if "rr.stc_temporal" not in service.tables:
             raise RegTAPFeatureMissing(
                 "stc_temporal missing on current RegTAP service")
-
         cond = super().get_search_condition(service)
         if self.inclusive:
             return (f"({cond}) OR NOT EXISTS("
