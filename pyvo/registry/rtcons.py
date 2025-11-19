@@ -196,9 +196,6 @@ class Constraint:
         str
             A string ready for inclusion into a WHERE clause.
         """
-        if self._condition is None:
-            raise NotImplementedError("{} is an abstract Constraint"
-                                      .format(self.__class__.__name__))
 
         return self._condition.format(**self._get_sql_literals())
 
