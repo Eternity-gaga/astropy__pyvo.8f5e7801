@@ -694,7 +694,18 @@ class Record(Mapping):
         return len(self._mapping)
 
     def __repr__(self):
-        return repr(tuple(self.values()))
+        """Return a string representation of the record showing its index and contents.
+    
+        Returns
+        -------
+        str
+            A string representation of the record in the format:
+            <Record index={index} {field1}=value1 {field2}=value2 ...>
+        """
+        fields_repr = []
+        for key, value in self._mapping.items():
+            fields_repr.append(f"{key}={value!r}")
+        return f"<Record index={self._index} {' '.join(fields_repr)}>"
 
     def get(self, key, default=None, decode=False):
         """
