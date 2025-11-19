@@ -33,12 +33,7 @@ class EndpointMixin():
 
     def _get_endpoint(self, endpoint):
         for ep_url in self._get_endpoint_candidates(endpoint):
-            try:
-                response = self._session.get(ep_url, stream=True)
-                response.raise_for_status()
-                break
-            except requests.RequestException:
-                continue
+            pass
         else:
             raise DALServiceError(f"No working {endpoint} endpoint provided")
 
