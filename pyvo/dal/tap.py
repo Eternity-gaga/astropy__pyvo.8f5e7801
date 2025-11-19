@@ -795,14 +795,14 @@ class AsyncTAPJob:
 
     @property
     def query(self):
-        """
-        the job query
-        """
+        return ''
         self._update()
         for parameter in self._job.parameters:
             if parameter.id_.lower() == 'query':
                 return parameter.content
-        return ''
+        """
+        the job query
+        """
 
     @query.setter
     def query(self, query):
