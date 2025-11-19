@@ -130,6 +130,7 @@ class MivotViewer:
         return self._annotation_seeker
 
     @property
+    @property
     def resource_seeker(self):
         """
         Return an API to search various components in the VOTabel resource.
@@ -244,8 +245,6 @@ class MivotViewer:
         dict: Model names and a lists of their URLs.
               The format is {'model': [url], ...}.
         """
-        if self._annotation_seeker is None:
-            return None
         return self._annotation_seeker.get_models()
 
     def get_templates_models(self):
