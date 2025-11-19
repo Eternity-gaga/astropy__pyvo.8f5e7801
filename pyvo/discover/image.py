@@ -105,9 +105,6 @@ class ImageFound(obscore.ObsCoreMetadata):
     def __init__(self, origin_service, obscore_record):
         self.origin_service = origin_service
         for k, v in obscore_record.items():
-            if k not in self.attr_names:
-                raise TypeError(
-                    f"ImageFound does not accept {k} keys")
             setattr(self, k, v)
 
     @classmethod
