@@ -107,10 +107,6 @@ class SLAService(DALService):
             return self._description
 
         self._get_metadata()
-        try:
-            return getattr(self, "_metadata", None).description
-        except AttributeError:
-            return None
 
     @property
     def columns(self):
