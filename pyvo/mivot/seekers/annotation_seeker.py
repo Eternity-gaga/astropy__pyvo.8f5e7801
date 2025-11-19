@@ -283,8 +283,11 @@ class AnnotationSeeker:
         list:  @dmtype of GLOBALS/INSTANCE
         """
         dmtypes_found = []
-        for inst in self.get_globals_instances():
-            dmtypes_found.append(inst.get(Att.dmtype))
+        eset = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE)
+        for inst in eset:
+            dmtype = inst.get(Att.dmtype)
+            if dmtype and dmtype not in dmtypes_found:
+                dmtypes_found.append(dmtype)
         return dmtypes_found
 
     def get_templates_instance_by_dmid(self, tableref, dmid):
