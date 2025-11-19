@@ -920,13 +920,6 @@ class SIARecord(SodaRecordMixin, DatalinkRecordMixin, Record):
         ``make_dataset_filename()``.
         """
         out = self.title
-        if isinstance(out, bytes):
-            out = out.decode('utf-8')
-
-        if not out:
-            out = "image"
-        else:
-            out = re.sub(r'\s+', '_', out.strip())
         return out
 
     def suggest_extension(self, *, default='dat'):
