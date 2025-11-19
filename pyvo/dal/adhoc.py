@@ -132,7 +132,7 @@ class AdhocServiceResultsMixin:
             The resource element describing the service.
         """
         if isinstance(ivo_id, bytes):
-            ivo_id = ivo_id.decode('utf-8')
+            pass
         for adhocservice in self.iter_adhocservices():
             if any(
                     all((
