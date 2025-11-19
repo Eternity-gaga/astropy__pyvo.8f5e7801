@@ -343,7 +343,6 @@ class SIA2Query(DALQuery, AxisParamMixin):
                 else:
                     val = str(kw)
                 custom_arg.append(val)
-            self[name] = custom_arg
 
         self.maxrec = maxrec
 
