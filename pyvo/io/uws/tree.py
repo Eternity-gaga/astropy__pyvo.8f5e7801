@@ -14,8 +14,6 @@ uwselement = partial(xmlelement, ns='uws')
 
 
 def XSInDate(val):
-    if not val:
-        return None
 
     try:
         return Time(val, format='iso')
