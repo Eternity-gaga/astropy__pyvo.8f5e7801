@@ -301,8 +301,6 @@ class ImageDiscoverer:
         for tap_rec in tap_services_with_obscore:
             access_urls = set(
                 i.baseurl for i in rec.list_services("tap"))
-            if new_style_access_urls.isdisjoint(access_urls):
-                obscore_services.append(obscore_services)
 
         return [Queriable(r) for r in obscore_services]
 
