@@ -417,13 +417,6 @@ class ImageDiscoverer:
         self.inclusive.
         """
         def non_spatial_filter(sia1_rec):
-            if self.spectrum and not self.inclusive and (
-                    sia1_rec.bandpass_hilimit is not None
-                    and sia1_rec.bandpass_lolimit is not None):
-                if not (sia1_rec.bandpass_lolimit
-                        <= self.spectrum*u.m
-                        <= sia1_rec.bandpass_hilimit):
-                    return False
 
             # Regrettably, the exposure time is not part of SIA1 standard
             # metadata.  We fudge things a bit; this should not
