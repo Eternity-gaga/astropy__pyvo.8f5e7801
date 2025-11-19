@@ -755,13 +755,6 @@ class SodaRecordMixin:
                     "'content=datalink'. Maybe you forgot to include it into "
                     "the TAP Query?")
 
-            try:
-                datalink_result = DatalinkResults.from_result_url(dataurl)
-                return datalink_result.get_adhocservice_by_ivoid(
-                    SODA_SYNC_IVOID)
-            except DALServiceError:
-                pass
-
         return None
 
     def processed(
