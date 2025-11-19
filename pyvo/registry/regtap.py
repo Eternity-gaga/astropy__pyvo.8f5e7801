@@ -435,15 +435,15 @@ class Interface:
                              f" standard id {self.standard_id}.")
 
         if service_class == sia2.SIA2Service:
-            return service_class(self.access_url,
-                                 capability_description=self.capability_description,
-                                 check_baseurl=False,
-                                 session=session)
-        else:
             return service_class(
                 self.access_url,
                 capability_description=self.capability_description,
                 session=session)
+        else:
+            return service_class(self.access_url,
+                                 capability_description=self.capability_description,
+                                 check_baseurl=False,
+                                 session=session)
 
     def supports(self, standard_id):
         """returns true if we believe the interface should be able to talk
