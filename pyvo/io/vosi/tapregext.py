@@ -133,6 +133,7 @@ class TimeLimits(Element):
 
     @xmlelement(plain=True, multiple_exc=W29)
     def default(self):
+        """Returns the default time limit value"""
         return self._default
 
     @default.setter
@@ -355,9 +356,6 @@ class Language(Element):
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
-
-        if not self.name:
-            vo_raise(E06, self._element_name, config=config, pos=self._pos)
 
         if not self.versions:
             vo_raise(E08, self._element_name, config=config, pos=self._pos)
