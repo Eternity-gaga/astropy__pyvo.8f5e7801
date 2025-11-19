@@ -48,14 +48,6 @@ class MivotInstance:
         """
         return DictUtils._get_pretty_json(self.to_dict())
 
-    def to_hk_dict(self):
-        """
-        return a human readable (dict) representation of object with a few
-        housekeeping data such as column references. This might be used
-        to apply the mapping out of the MivotViewer context
-        """
-        return self._get_class_dict(self, slim=False)
-
     def to_dict(self):
         """
         return a human readable (dict) representation of object
@@ -164,52 +156,3 @@ class MivotInstance:
                 if isinstance(value, dict):
                     return False
         return True
-
-    def _get_class_dict(self, obj, classkey=None, slim=False):
-        """
-        Recursively displays a serializable dictionary.
-        This function is only used for debugging purposes.
-
-        Parameters
-        ----------
-        obj (dict or object): The dictionary or object to display.
-        classkey (str, optional): The key to use for the object's class name
-                                  in the dictionary, default is None.
-        slim (bool, optional): if true, only @values and @units (if not empty) are
-                               attached to model leaves.
-                               @dmtype and @ref attributes are ignored
-        Returns
-        -------
-        dict or object
-            The serializable dictionary representation of the input.
-        """
-
-        if isinstance(obj, dict):
-            data = {}
-            for (k, v) in obj.items():
-                data[k] = self._get_class_dict(v, classkey, slim=slim)
-            return data
-        elif hasattr(obj, "_ast"):
-            return self._get_class_dict(obj._ast())
-        elif hasattr(obj, "__iter__") and not isinstance(obj, str):
-            return [self._get_class_dict(v, classkey, slim=slim) for v in obj]
-        elif hasattr(obj, "__dict__"):
-            data = dict([(key, obj._get_class_dict(value, classkey, slim=slim))
-                         for key, value in obj.__dict__.items()
-                         if not callable(value) and not key.startswith('_')])
-            # remove the house keeping parameters
-            if slim is True:
-                # data is atomic value (e.g. float): the type be hidden
-                if "ref" in data or "value" in data:
-                    data.pop("dmtype", None)
-                # remove unit when not set
-                if "unit" in data and not data["unit"]:
-                    data.pop("unit", None)
-                for hk_parameter in hk_parameters:
-                    data.pop(hk_parameter, None)
-
-            if classkey is not None and hasattr(obj, "__class__"):
-                data[classkey] = obj.__class__.__name__
-            return data
-        else:
-            return obj
