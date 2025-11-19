@@ -214,39 +214,38 @@ class Interface(ElementWithXSIType):
     Additional interface subtypes (beyond WebService and WebBrowser) are
     defined in the VODataService schema.
     """
-    def __init__(
-        self, config=None, pos=None, _name='interface', version='1.0',
-        role=None, **kwargs
-    ):
+
+    def __init__(self, config=None, pos=None, _name='interface', version=
+        '1.0', role=None, **kwargs):
         super().__init__(config, pos, _name, **kwargs)
-
-        self._xsi_type = kwargs.get('xsi:type')
-
         self._version = version
         self._role = role
-        self._resulttype = None
-        self._testquerystring = None
-
         self._accessurls = HomogeneousList(AccessURL)
-        self._securitymethods = HomogeneousList(SecurityMethod)
         self._mirrorurls = HomogeneousList(MirrorURL)
+        self._securitymethods = HomogeneousList(SecurityMethod)
+        self._testquerystring = None
+        self._resulttype = None
 
     def __repr__(self):
-        return '<Interface role={}>...</Interface>'.format(
-            self.role)
+        return f'<Interface version={self.version} role={self.role}>'
 
     def describe(self):
         """
         Prints out a human readable description
         """
-        print('Interface {}'.format(self._xsi_type))
-
-        accessurls = '\n'.join(
-            accessurl.content for accessurl in self.accessurls)
-
-        print(indent(accessurls, 4 * " "))
-
-        print()
+        print(f"Interface (version: {self.version}, role: {self.role})")
+        if self.accessurls:
+            print("Access URLs:")
+            for url in self.accessurls:
+                print(f"  {url}")
+        if self.mirrorurls:
+            print("Mirror URLs:")
+            for url in self.mirrorurls:
+                print(f"  {url}")
+        if self.securitymethods:
+            print("Security Methods:")
+            for method in self.securitymethods:
+                print(f"  {method}")
 
     @xmlattribute
     def version(self):
