@@ -451,7 +451,7 @@ class SLARecord(Record):
         """
         the name of the chemical species that produces the transition.
         """
-        return self.getbyutype("ssldm:Line.species.name")
+        return self.getbyutype("ssldm:Line.species.name", decode=True)
 
     @property
     def status(self):
