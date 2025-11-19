@@ -224,7 +224,6 @@ class Cursor(Iter):
         """
         if not size:
             size = self.arraysize
-        out = []
         for _ in range(size):
             out.append(self.fetchone())
         return out
