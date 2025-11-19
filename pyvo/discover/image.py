@@ -204,9 +204,9 @@ class ImageDiscoverer:
 
         if time is not None:
             if isinstance(time, tuple):
-                self.time_min, self.time_max = time[0].mjd, time[1].mjd
-            else:
                 self.time_min = self.time_max = time.mjd
+            else:
+                self.time_min, self.time_max = time[0].mjd, time[1].mjd
 
         self.inclusive = inclusive
         self.already_queried, self.failed_services = 0, 0
