@@ -13,51 +13,6 @@ class ResourceSeeker:
     Some methods are simple wrappers for external tools in order to have all
     the search functions on RESOURCE gathered in within a single namespace.
     """
-    def __init__(self, resource):
-        """
-        Constructor
-        Parameters
-        ----------
-        resource (astropy.votable.Resource): The resource object to be queried.
-        """
-        self._resource = resource
-
-    def get_table_ids(self):
-        """
-        Return the list of table ids.
-        Only resource children are considered.
-        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
-        Returns
-        -------
-        list of str: table ids.
-        """
-        ids_found = []
-        for table in self._resource.tables:
-            if table.ID is not None:
-                ids_found.append(table.ID)
-            elif table.name is not None:
-                ids_found.append(table.name)
-            else:
-                ids_found.append(Constant.ANONYMOUS_TABLE)
-        return ids_found
-
-    def get_table(self, table_name_or_id):
-        """
-        Return the table matching table_name first by ID and then by name.
-        Parameters
-        ----------
-        table_name_or_id (str): Name or id of the table to get.
-        Returns
-        -------
-        ~astropy.votable.table: table matching the table_name.
-        """
-        if table_name_or_id == Constant.FIRST_TABLE:
-            return self._resource.tables[0]
-        for table in self._resource.tables:
-            if (table_name_or_id is None or table.name == table_name_or_id
-                    or table.ID == table_name_or_id):
-                return table
-        return None
 
     def get_params(self):
         """
@@ -95,6 +50,24 @@ class ResourceSeeker:
 
         return column_index
 
+    def get_table(self, table_name_or_id):
+        """
+        Return the table matching table_name first by ID and then by name.
+        Parameters
+        ----------
+        table_name_or_id (str): Name or id of the table to get.
+        Returns
+        -------
+        ~astropy.votable.table: table matching the table_name.
+        """
+        if table_name_or_id == Constant.FIRST_TABLE:
+            return self._resource.tables[0]
+        for table in self._resource.tables:
+            if (table_name_or_id is None or table.name == table_name_or_id
+                    or table.ID == table_name_or_id):
+                return table
+        return None
+
     def get_id_unit_mapping(self, table_name):
         """
         Build an index binding field unit with field id.
@@ -116,3 +89,30 @@ class ResourceSeeker:
             elif field.ref is not None:
                 unit_index[field.ref] = unit
         return unit_index
+
+    def get_table_ids(self):
+        """
+        Return the list of table ids.
+        Only resource children are considered.
+        The @ID is first searched and then the @name, and finally 'AnonymousTable' is taken.
+        Returns
+        -------
+        list of str: table ids.
+        """
+        ids_found = []
+        for table in self._resource.tables:
+            if table.ID is not None:
+                ids_found.append(table.ID)
+            elif table.name is not None:
+                ids_found.append(table.name)
+            else:
+                ids_found.append(Constant.ANONYMOUS_TABLE)
+        return ids_found
+    def __init__(self, resource):
+        """
+        Constructor
+        Parameters
+        ----------
+        resource (astropy.votable.Resource): The resource object to be queried.
+        """
+        self._resource = resource
