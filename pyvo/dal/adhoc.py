@@ -109,10 +109,6 @@ class AdhocServiceResultsMixin:
 
     def __init__(self, votable, *, url=None, session=None):
         super().__init__(votable, url=url, session=session)
-        self._adhocservices = list(
-            resource for resource in votable.resources
-            if resource.type == "meta" and resource.utype == "adhoc:service"
-        )
 
     def iter_adhocservices(self):
         yield from self._adhocservices
