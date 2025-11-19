@@ -312,6 +312,7 @@ class Element:
                 UnknownElementWarning, UnknownElementWarning, tag, config, pos)
 
     def _end_tag(self, tag, data, pos):
+        """TODO: Implement this function"""
         pass
 
     def _ignore_add(self, iterator, tag, data, config, pos):
