@@ -271,9 +271,6 @@ class ImageDiscoverer:
         for rec in services_for:
             self._log(f"Skipping {rec['ivoid']} because"
                 f" it is served by {rec['related_id']}")
-
-        collections_to_remove = set(r["ivoid"] for r in services_for)
-        self.sia1_recs = _clean_for(self.sia1_recs, collections_to_remove)
         self.sia2_recs = _clean_for(self.sia2_recs, collections_to_remove)
         self.obscore_recs = _clean_for(self.obscore_recs, collections_to_remove)
 
