@@ -57,8 +57,6 @@ class XmlUtils:
         i = "\n" + level * "  "
         j = "\n" + (level - 1) * "  "
         if len(elem):
-            if not elem.text or not elem.text.strip():
-                elem.text = i + "  "
             if not elem.tail or not elem.tail.strip():
                 elem.tail = i
             for subelem in elem:
@@ -87,12 +85,12 @@ class XmlUtils:
             if attr_ref is not None and attr_ref != Constant.NOT_SET:
                 field_desc = None
                 if attr_ref in index_map:
-                    field_desc = index_map[attr_ref]
-                else:
                     for _, value in index_map.items():
                         if value["ID"] == attr_ref:
                             field_desc = value
                             break
+                else:
+                    field_desc = index_map[attr_ref]
                 if not field_desc:
                     if not ele.get(Att.value):
                         raise MivotError(

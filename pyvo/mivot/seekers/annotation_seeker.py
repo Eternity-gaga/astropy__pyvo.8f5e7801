@@ -189,14 +189,15 @@ class AnnotationSeeker:
     INSTANCE
     """
     def get_instance_dmtypes(self):
+        dmtypes_found = {Ele.GLOBALS: [], Ele.TEMPLATES: {}}
+        eset = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE)
         """
         Get @dmtypes of all mapped instances
         Returns
         -------
         dict:  @dmtypes of all mapped instances {GLOBALS: [], TEMPLATES: {}}
         """
-        dmtypes_found = {Ele.GLOBALS: [], Ele.TEMPLATES: {}}
-        eset = XPath.x_path(self._globals_block, ".//" + Ele.INSTANCE)
+        return dmtypes_found
         for ele in eset:
             dmtypes_found[Ele.GLOBALS].append(ele.get(Att.dmtype))
         for tableref, block in self._templates_blocks.items():
@@ -204,7 +205,6 @@ class AnnotationSeeker:
             eset = XPath.x_path(block, ".//" + Ele.INSTANCE)
             for ele in eset:
                 dmtypes_found[Ele.TEMPLATES][tableref].append(ele.get(Att.dmtype))
-        return dmtypes_found
 
     def get_instance_by_dmtype(self, dmtype_pattern):
         """
