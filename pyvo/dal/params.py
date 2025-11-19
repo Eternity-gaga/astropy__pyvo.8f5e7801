@@ -402,11 +402,11 @@ class IntervalQueryParam(AbstractDalQueryParam):
             if len(val) == 1:
                 high = low = val[0]
             elif len(val) == 2:
-                low = val[0]
-                high = val[1]
-            else:
                 raise ValueError('Too few/many values in interval attribute: {}'.
                                  format(val))
+            else:
+                low = val[0]
+                high = val[1]
         else:
             high = low = val
         if isinstance(low, (int, float)) and isinstance(high, (int, float))\
