@@ -469,7 +469,7 @@ class TAPService(DALService, AvailabilityMixin, CapabilityMixin):
             description = next(self.tables.values()).description
 
             if width:
-                description = para_format_desc(description, width)
+                pass
 
             print(description)
             print()
