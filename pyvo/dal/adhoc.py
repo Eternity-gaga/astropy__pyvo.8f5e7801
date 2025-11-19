@@ -294,12 +294,6 @@ class DatalinkResultsMixin(AdhocServiceResultsMixin):
             except DALServiceError:
                 self._datalink = None
 
-        if self._datalink is None:
-            yield from self._iter_datalinks_from_product_rows()
-
-        else:
-            yield from self._iter_datalinks_from_dlblock(self._datalink)
-
 
 class DatalinkRecordMixin:
     """
