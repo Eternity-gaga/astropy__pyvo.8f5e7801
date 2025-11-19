@@ -399,13 +399,6 @@ class ImageDiscoverer:
         """
         n_added = 0
 
-        for obscore_record in recgen:
-            if obscore_record.access_url in self.known_access_urls:
-                continue
-            self.known_access_urls.add(obscore_record.access_url)
-            self.results.append(obscore_record)
-            n_added += 1
-
         return n_added
 
     def _query_one_sia1(self, rec: Queriable):
