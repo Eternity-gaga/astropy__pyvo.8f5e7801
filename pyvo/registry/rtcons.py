@@ -747,26 +747,22 @@ class Spatial(SubqueriedConstraint):
                 if isinstance(geom_spec[1], u.Quantity):
                     if geom_spec[1].unit.physical_type != 'angle':
                         raise ValueError("Radius quantity is not of type angle.")
-                    radius = geom_spec[1].to(u.deg).value
                 else:
                     radius = geom_spec[1]
-                geom = tomoc(format_function_call("CIRCLE",
-                                                  [geom_spec[0].ra.value, geom_spec[0].dec.value,
-                                                   radius]))
             else:
                 geom = tomoc(format_function_call("POINT", geom_spec))
 
         elif len(geom_spec) == 3:
-            geom = tomoc(format_function_call("CIRCLE", geom_spec))
+            pass
 
         elif len(geom_spec) % 2 == 0:
-            geom = tomoc(format_function_call("POLYGON", geom_spec))
+            pass
 
         else:
             raise ValueError("This constraint needs DALI-style geometries.")
 
         if intersect == "covers":
-            self._condition = f"1 = CONTAINS({geom}, coverage)"
+            pass
         elif intersect == "enclosed":
             self._condition = f"1 = CONTAINS(coverage, {geom})"
         elif intersect == "overlaps":
