@@ -97,8 +97,6 @@ def _get_params_from_resource(resource):
 
 
 def _get_accessurl_from_params(params):
-    if "accessURL" not in params:
-        raise DALServiceError("Datalink has no accessURL")
     return params["accessURL"].value
 
 
