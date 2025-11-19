@@ -654,14 +654,16 @@ class InputParam(BaseParam):
     A description of a service or function parameter having a fixed data type.
     """
 
-    def __init__(
-            self, config=None, pos=None, _name='', use="optional", std="1",
-            **kwargs):
-        BaseParam.__init__(self, config, pos, _name, **kwargs)
-
+    def __init__(self, config=None, pos=None, _name='', use='optional', std='1', **kwargs):
+        super().__init__(config=config, pos=pos, _name=_name, **kwargs)
+        
         self._datatype = None
         self._use = use
-        self._std = _convert_boolean(std, True)
+        self._std = _convert_boolean(std)
+
+    def __repr__(self):
+        return '<InputParam name="{}" use="{}" std="{}"/>'.format(
+            self.name, self.use, self.std)
 
     @xmlelement(name='dataType')
     def datatype(self):
@@ -671,8 +673,18 @@ class InputParam(BaseParam):
     @datatype.setter
     def datatype(self, datatype):
         if datatype is not None and not isinstance(datatype, SimpleDataType):
-            raise ValueError("datatype must be an SimpleDataType object")
+            raise ValueError("datatype must be a SimpleDataType object")
         self._datatype = datatype
+
+    @datatype.adder
+    def datatype(self, iterator, tag, data, config, pos):
+        datatype = SimpleDataType(config, pos, 'dataType', **data)
+        datatype.parse(iterator, config)
+
+        if self.datatype:
+            warn_or_raise(
+                W37, args=self._Element__name, config=config, pos=pos)
+        self.datatype = datatype
 
     @xmlattribute
     def use(self):
@@ -685,6 +697,8 @@ class InputParam(BaseParam):
 
     @use.setter
     def use(self, use):
+        if use not in ('required', 'optional'):
+            vo_raise(E01, use, self._config, self._pos)
         self._use = use
 
     @xmlattribute
@@ -700,7 +714,7 @@ class InputParam(BaseParam):
 
     @std.setter
     def std(self, std):
-        self._std = std
+        self._std = _convert_boolean(std)
 
     def parse(self, iterator, config):
         super().parse(iterator, config)
