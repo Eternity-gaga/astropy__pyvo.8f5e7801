@@ -931,8 +931,25 @@ class Record(Mapping):
         so that it can be used by ``cachedataset()`` via
         ``make_dataset_filename()``.
         """
-        # abstract; specialized for the different service types
-        return "dataset"
+        # First try to get a title from the record
+        title = self.getbyucd('meta.title', decode=True)
+        if title:
+            # Clean up the title to make it filesystem-safe
+            title = re.sub(r'[^\w\-_.]', '_', title)
+            return title
+    
+        # If no title, try to use the data URL's filename
+        url = self.getdataurl()
+        if url:
+            # Extract filename from URL
+            filename = os.path.basename(urlparse(url).path)
+            if filename:
+                # Remove any query parameters and fragments
+                filename = filename.split('?')[0].split('#')[0]
+                return filename
+    
+        # Fallback to a generic name based on record index
+        return f"dataset_{self._index}"
 
     def suggest_extension(self, *, default=None):
         """
