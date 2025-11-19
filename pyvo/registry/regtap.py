@@ -427,9 +427,6 @@ class Interface:
         if self.standard_id is None or not self.is_standard:
             raise ValueError("This is not a standard interface.  PyVO"
                              " cannot speak to it.")
-
-        service_class = self.service_for_standardid.get(
-            self.standard_id.split("#")[0])
         if service_class is None:
             raise ValueError("PyVO has no support for interfaces with"
                              f" standard id {self.standard_id}.")
