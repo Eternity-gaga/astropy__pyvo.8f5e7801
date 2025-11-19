@@ -117,19 +117,6 @@ class AnnotationSeeker:
         """
         return self._globals_block
 
-    def get_globals_collections(self):
-        """
-        Return a list of all GLOBALS/COLLECTION elements.
-        These collections have no @dmroles but often @dmids.
-        They have particular roles
-        - Used by references (e.g., filter definition)
-        - Used as head of the mapped model (e.g., [Cube instance])
-        Returns
-        -------
-        list: GLOBALS/COLLECTION elements
-        """
-        return XPath.x_path(self._globals_block, ".//COLLECTION")
-
     def get_models(self):
         """
         Get the declared MODELs and their URLs.
@@ -142,15 +129,6 @@ class AnnotationSeeker:
         for ele in eset:
             models_found[ele.get("name")] = ele.get("url")
         return models_found
-
-    def get_templates_tableref(self):
-        """
-        Get all @tableref of the mapping.
-        Returns
-        -------
-        list: @tableref found in the mapping
-        """
-        return self._templates_blocks.keys()
 
     def get_templates(self):
         """
@@ -358,22 +336,6 @@ class AnnotationSeeker:
         for ele in eset:
             dmids_found.append(ele.get(Att.dmid))
         return dmids_found
-
-    def get_globals_collection_dmtypes(self):
-        """
-        Get the list of the @dmtype of GLOBALS/COLLECTION/INSTANCE.
-        Used for collections of static objects.
-        Returns
-        -------
-        list: @dmtype of GLOBALS/COLLECTION/INSTANCE
-        """
-        eles = XPath.x_path(self._globals_block, ".//" + Ele.COLLECTION + "/" + Ele.INSTANCE)
-        dmtypes_found = []
-        for inst in eles:
-            dmtype = inst.get(Att.dmtype)
-            if dmtype not in dmtypes_found:
-                dmtypes_found.append(dmtype)
-        return dmtypes_found
 
     def get_collection_item_by_primarykey(self, coll_dmid, key_value):
         """
