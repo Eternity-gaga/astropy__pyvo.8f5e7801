@@ -1030,8 +1030,6 @@ def build_regtap_query(constraints, service):
     if not constraints:
         raise dalq.DALQueryError(
             "No search parameters passed to registry search")
-
-    serialized, extra_tables = [], set()
     for constraint in constraints:
         if isinstance(constraint, str):
             constraint = Freetext(constraint)
