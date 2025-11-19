@@ -556,12 +556,9 @@ class Datamodel(SubqueriedConstraint):
             self, f"_make_{dmname}_constraint")()
 
     def _make_obscore_constraint(self):
-        # There was a bit of chaos with the DM ids for Obscore.
-        # Be lenient here
-        obscore_pat = 'ivo://ivoa.net/std/obscore%'
-        return "rr.res_detail", (
-            "detail_xpath = '/capability/dataModel/@ivo-id'"
-            f" AND 1 = ivo_nocasematch(detail_value, '{obscore_pat}')")
+        return "rr.res_table NATURAL JOIN rr.resource", (
+            "table_utype LIKE 'ivo://ivoa.net/std/obscore#table-1.%'"
+            " AND res_type = 'vs:catalogresource'")
 
     def _make_obscore_new_constraint(self):
         return "rr.res_table NATURAL JOIN rr.resource", (
