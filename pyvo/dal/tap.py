@@ -1052,7 +1052,6 @@ class TAPQuery(DALQuery):
         session : object
            optional session to use for network requests
         """
-        baseurl = baseurl.rstrip("?")
 
         super().__init__(baseurl, session=session, **keywords)
 
