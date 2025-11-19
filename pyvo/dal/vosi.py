@@ -151,6 +151,9 @@ class VOSITables:
         return self._vosi_tables.ntables
 
     def __getitem__(self, key):
+        """TODO: Implement this function"""
+        if key not in self:
+            raise KeyError(key)
         return self._get_table(key)
 
     def __iter__(self):
