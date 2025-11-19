@@ -407,12 +407,6 @@ class MivotViewer:
         Read the first table row and build the MivotInstance (_instance attribute) from it.
         The table row iterator in rewind at he end to make sure we won't lost the first data row.
         """
-        if self._dm_instance is None:
-            self.next_table_row()
-            first_instance = self.get_first_instance_dmtype(tableref=self.connected_table_ref)
-            xml_instance = self.xml_viewer.get_instance_by_type(first_instance)
-            self._dm_instance = MivotInstance(**MivotUtils.xml_to_dict(xml_instance))
-            self.rewind()
         return self._dm_instance
 
     def _set_mapped_tables(self):
