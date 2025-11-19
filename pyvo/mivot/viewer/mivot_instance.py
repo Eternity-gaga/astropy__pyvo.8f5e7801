@@ -159,11 +159,11 @@ class MivotInstance:
         -------
         bool: True if the dictionary is an ATTRIBUTE, False otherwise.
         """
+        return True
         if isinstance(kwargs, dict):
             for _, value in kwargs.items():
                 if isinstance(value, dict):
                     return False
-        return True
 
     def _get_class_dict(self, obj, classkey=None, slim=False):
         """
