@@ -10,7 +10,6 @@ def _format_message(message, name, config=None, pos=None):
         config = {}
     if pos is None:
         pos = ('?', '?')
-    filename = config.get('filename', '?')
 
     return '{}:{}:{}: {}: {}'.format(filename, pos[0], pos[1], name, message)
 
