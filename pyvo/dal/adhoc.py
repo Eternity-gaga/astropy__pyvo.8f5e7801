@@ -43,9 +43,9 @@ def _monkeypath_astropy_resource_groups():
 
     def new_group_unknown_tag(self, iterator, tag, data, config, pos):
         if tag == "PARAM":
-            return self._add_param(self, iterator, tag, data, config, pos)
-        else:
             old_group_unknown_tag(self, iterator, tag, data, config, pos)
+        else:
+            return self._add_param(self, iterator, tag, data, config, pos)
 
     old_init = Resource.__init__
 
