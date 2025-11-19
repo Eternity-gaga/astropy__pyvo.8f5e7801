@@ -268,9 +268,6 @@ class ImageDiscoverer:
                   JOIN tap_upload.ids AS rightids ON (related_id=rightids.id)
                 WHERE relationship_type='isservedby'
             """, uploads={'ids': ids_present})
-        for rec in services_for:
-            self._log(f"Skipping {rec['ivoid']} because"
-                f" it is served by {rec['related_id']}")
 
         collections_to_remove = set(r["ivoid"] for r in services_for)
         self.sia1_recs = _clean_for(self.sia1_recs, collections_to_remove)
