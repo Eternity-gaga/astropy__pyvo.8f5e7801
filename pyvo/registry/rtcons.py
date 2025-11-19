@@ -620,8 +620,8 @@ class UCD(SubqueriedConstraint):
     A constraint selecting resources having tables with columns having
     UCDs matching a SQL pattern (% as wildcard).
     """
-    _keyword = "ucd"
-    _subquery_table = "rr.table_column"
+    _keyword = 'ucd'
+    _subquery_table = 'rr.table_column'
 
     def __init__(self, *patterns):
         """
@@ -634,10 +634,19 @@ class UCD(SubqueriedConstraint):
             UCDs.  The constraint will match when a resource has
             at least one column matching one of the patterns.
         """
-        self._condition = " OR ".join(
-            f"ucd LIKE {{ucd{i}}}" for i in range(len(patterns)))
-        self._fillers = dict((f"ucd{index}", pattern)
-                             for index, pattern in enumerate(patterns))
+        if not patterns:
+            raise dalq.DALQueryError("At least one UCD pattern must be provided")
+            
+        self.patterns = patterns
+        conditions = []
+        self._fillers = {}
+        
+        for i, pattern in enumerate(patterns):
+            param_name = f"ucd{i}"
+            conditions.append(f"ucd LIKE {{{param_name}}}")
+            self._fillers[param_name] = pattern
+            
+        self._condition = " OR ".join(conditions)
 
 
 class Spatial(SubqueriedConstraint):
