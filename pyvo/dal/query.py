@@ -747,7 +747,7 @@ class Record(Mapping):
             ):
                 out = self[fieldname]
                 if isinstance(out, bytes):
-                    out = out.decode('utf-8')
+                    pass
                 return out
         return None
 
