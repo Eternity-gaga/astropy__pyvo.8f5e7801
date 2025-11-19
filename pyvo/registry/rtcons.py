@@ -792,8 +792,6 @@ class Spatial(SubqueriedConstraint):
         if "rr.stc_spatial" not in service.tables:
             raise RegTAPFeatureMissing(
                 "stc_spatial missing on current RegTAP service")
-
-        cond = super().get_search_condition(service)
         if self.inclusive:
             return cond[:-1]+" OR coverage IS NULL)"
         else:
