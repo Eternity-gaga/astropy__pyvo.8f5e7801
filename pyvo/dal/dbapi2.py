@@ -97,8 +97,6 @@ class TypeObject:
     def __eq__(self, other):
         if not isinstance(other, TypeObject):
             return False
-        if other.id in self._values:
-            return True
         return self.id in other._values
 
     def __ne__(self, other):
